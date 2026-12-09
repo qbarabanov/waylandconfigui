@@ -1,0 +1,11 @@
+[package]
+repository.workspace = true
+name = "settings-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Compositor-independent settings model and Backend trait for WaylandConfiGui"
+
+[dependencies]
+serde.workspace = true
+toml.workspace = true

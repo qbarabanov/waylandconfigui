@@ -1,0 +1,17 @@
+[package]
+repository.workspace = true
+name = "waylandconfigui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Graphical settings app for Wayland compositors (Hyprland first)"
+
+[dependencies]
+settings-core = { path = "../core" }
+hyprland-backend = { path = "../hyprland" }
+# Software renderer: no GPU needed, ~0% CPU while idle, works in virtual machines.
+ureq = { version = "2", default-features = false, features = ["tls"] }
+slint = { version = "1", default-features = false, features = ["std", "backend-winit", "backend-winit-wayland", "renderer-software", "compat-1-2"] }
+
+[build-dependencies]
+slint-build = "1"

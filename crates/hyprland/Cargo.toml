@@ -1,0 +1,11 @@
+[package]
+repository.workspace = true
+name = "hyprland-backend"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Hyprland backend for WaylandConfiGui (Lua config, 0.57+)"
+
+[dependencies]
+settings-core = { path = "../core" }
+serde_json.workspace = true
