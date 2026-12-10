@@ -1,0 +1,239 @@
+// Community store page: a grid of cards and a detail view.
+// It is a page of the main window (one renderer, one process), not a separate toplevel.
+import { Palette, AppState, StoreCard } from "theme.slint";
+import { Button, Card, SectionLabel, Chip, MiniDesktop } from "widgets.slint";
+
+// One card in the grid: miniature desktop preview, name, author.
+component StoreTile inherits Rectangle {
+    in property <StoreCard> card;
+    callback clicked();
+    height: 178px;
+    border-radius: 12px;
+    background: Palette.card;
+    border-width: 1px;
+    border-color: ta.has-hover ? Palette.accent : Palette.separator;
+    accessible-role: button;
+    accessible-label: root.card.name;
+    accessible-action-default => { root.clicked(); }
+    MiniDesktop {
+        x: 8px;
+        y: 8px;
+        width: parent.width - 16px;
+        height: 104px;
+        look: root.card.look;
+        scale: 0.42;
+    }
+    Text {
+        x: 14px;
+        y: 120px;
+        width: parent.width - 28px;
+        text: root.card.name;
+        color: Palette.label;
+        font-size: 15px;
+        font-weight: 600;
+        overflow: elide;
+    }
+    Text {
+        x: 14px;
+        y: 143px;
+        width: parent.width - 28px;
+        text: @tr("" => "by {}", root.card.author);
+        color: Palette.secondary;
+        font-size: 12px;
+        overflow: elide;
+    }
+    ta := TouchArea { clicked => { root.clicked(); } }
+}
+
+// One "label ... value" row of the detail view, with an optional colour swatch.
+component InfoRow inherits Rectangle {
+    in property <string> label;
+    in property <string> value;
+    in property <color> swatch: transparent;
+    in property <bool> last: false;
+    height: 40px;
+    HorizontalLayout {
+        padding-left: 16px;
+        padding-right: 16px;
+        spacing: 10px;
+        Text { text: root.label; color: Palette.secondary; font-size: 14px; vertical-alignment: center; horizontal-stretch: 1; }
+        if root.swatch != transparent : Rectangle {
+            width: 16px;
+            height: 16px;
+            y: (parent.height - self.height) / 2;
+            border-radius: 4px;
+            background: root.swatch;
+            border-width: 1px;
+            border-color: Palette.control-border;
+        }
+        Text { text: root.value; color: Palette.label; font-size: 14px; vertical-alignment: center; }
+    }
+    if !root.last : Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        x: 16px;
+        width: parent.width - 16px;
+        background: Palette.separator;
+    }
+}
+
+// Detail view of one config: big preview, description, tags and every value.
+component StoreDetail inherits Rectangle {
+    in property <StoreCard> card;
+    height: lay.preferred-height;
+    lay := VerticalLayout {
+        spacing: 16px;
+        alignment: start;
+        HorizontalLayout {
+            spacing: 10px;
+            alignment: start;
+            Text { text: root.card.name; color: Palette.label; font-size: 26px; font-weight: 700; vertical-alignment: center; }
+            Text { text: @tr("" => "by {}", root.card.author); color: Palette.secondary; font-size: 14px; vertical-alignment: center; }
+        }
+        MiniDesktop { height: 280px; look: root.card.look; scale: 1; }
+        if root.card.description != "" : Text {
+            text: root.card.description;
+            color: Palette.label;
+            font-size: 14px;
+            wrap: word-wrap;
+        }
+        HorizontalLayout {
+            spacing: 6px;
+            alignment: start;
+            for tag in root.card.tags : Chip { text: tag; }
+        }
+        Card {
+            InfoRow { label: @tr("" => "Layout"); value: root.card.look.layout-master ? "Master" : "Dwindle"; }
+            InfoRow { label: @tr("" => "Inner / outer gaps"); value: "\{Math.round(root.card.look.gaps-in)} / \{Math.round(root.card.look.gaps-out)} px"; }
+            InfoRow { label: @tr("" => "Border / rounding"); value: "\{Math.round(root.card.look.border-size)} / \{Math.round(root.card.look.rounding)} px"; }
+            InfoRow { label: @tr("" => "Active border"); value: root.card.active-hex; swatch: root.card.look.active-color; }
+            InfoRow { label: @tr("" => "Inactive border"); value: root.card.inactive-hex; swatch: root.card.look.inactive-color; }
+            InfoRow { label: @tr("" => "Opacity active / inactive"); value: "\{Math.round(root.card.look.active-opacity)} / \{Math.round(root.card.look.inactive-opacity)} %"; }
+            InfoRow { label: @tr("" => "Dim inactive"); value: root.card.look.dim-inactive ? "\{Math.round(root.card.look.dim-strength)} %" : @tr("" => "off"); }
+            InfoRow { label: @tr("" => "Blur · Shadows · Animations"); value: "\{root.card.look.blur ? @tr("" => "on") : @tr("" => "off")} · \{root.card.look.shadow ? @tr("" => "on") : @tr("" => "off")} · \{root.card.look.animations ? @tr("" => "on") : @tr("" => "off")}"; last: true; }
+        }
+        Text {
+            text: @tr("" => "Store entries are plain numbers and colours. Loading one only fills the editor; nothing changes until you press Apply.");
+            color: Palette.secondary;
+            font-size: 12px;
+            wrap: word-wrap;
+        }
+    }
+}
+
+// The Community page: a grid of cards, or the detail view of one card.
+// Two states: grid (store-selected == -1) and detail (>= 0). Esc goes back from detail to grid.
+export component StorePage inherits Rectangle {
+    background: Palette.bg;
+    property <int> sel: AppState.store-selected;
+
+    scope := FocusScope {
+        key-pressed(e) => {
+            if (e.text == Key.Escape && AppState.store-selected >= 0) {
+                AppState.store-selected = -1;
+                return accept;
+            }
+            return reject;
+        }
+
+        VerticalLayout {
+            // Toolbar: Back in the detail view; status and Refresh in the grid.
+            Rectangle {
+                height: 56px;
+                HorizontalLayout {
+                    padding-left: 32px;
+                    padding-right: 32px;
+                    spacing: 12px;
+                    if root.sel >= 0 : Rectangle {
+                        width: 104px;
+                        Button {
+                            y: (parent.height - self.height) / 2;
+                            text: @tr("" => "‹ Back");
+                            clicked => { AppState.store-selected = -1; }
+                        }
+                    }
+                    if root.sel < 0 : Text {
+                        text: AppState.store-status;
+                        color: Palette.secondary;
+                        font-size: 14px;
+                        vertical-alignment: center;
+                        horizontal-stretch: 1;
+                        overflow: elide;
+                    }
+                    if root.sel >= 0 : Rectangle { horizontal-stretch: 1; }
+                    if root.sel < 0 : Rectangle {
+                        width: 104px;
+                        Button {
+                            y: (parent.height - self.height) / 2;
+                            text: @tr("" => "Refresh");
+                            enabled: !AppState.store-busy;
+                            clicked => { AppState.store-refresh(); }
+                        }
+                    }
+                }
+            }
+
+            if root.sel < 0 : Flickable {
+                vertical-stretch: 1;
+                content-width: self.width;
+                content-height: grid.height + 32px;
+                grid := Rectangle {
+                    x: 32px;
+                    y: 0px;
+                    property <length> gap: 16px;
+                    property <length> tile-w: 232px;
+                    property <int> cols: Math.max(1, Math.floor((root.width - 64px + gap) / (tile-w + gap)));
+                    width: root.width - 64px;
+                    height: Math.ceil(AppState.store-items.length / cols) * (178px + gap);
+                    Text {
+                        visible: AppState.store-items.length == 0;
+                        text: AppState.store-busy ? @tr("" => "Loading…") : @tr("" => "No configs found.");
+                        color: Palette.secondary;
+                        font-size: 15px;
+                    }
+                    for card[i] in AppState.store-items : StoreTile {
+                        x: mod(i, grid.cols) * (grid.tile-w + grid.gap);
+                        y: Math.floor(i / grid.cols) * (178px + grid.gap);
+                        width: grid.tile-w;
+                        card: card;
+                        clicked => { AppState.store-selected = i; }
+                    }
+                }
+            }
+
+            if root.sel >= 0 : Flickable {
+                vertical-stretch: 1;
+                content-width: self.width;
+                content-height: detail.height + 32px;
+                detail := StoreDetail {
+                    x: 32px;
+                    width: root.width - 64px;
+                    card: AppState.store-items[root.sel];
+                }
+            }
+
+            // Bottom bar with the main action, only in the detail view.
+            if root.sel >= 0 : Rectangle {
+                height: 72px;
+                background: Palette.sidebar;
+                HorizontalLayout {
+                    padding-left: 32px;
+                    padding-right: 32px;
+                    Rectangle { horizontal-stretch: 1; }
+                    Rectangle {
+                        width: 168px;
+                        Button {
+                            y: (parent.height - self.height) / 2;
+                            width: 168px;
+                            text: @tr("" => "Load into editor");
+                            primary: true;
+                            clicked => { AppState.store-load(root.sel); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    init => { scope.focus(); }
+}
