@@ -1,0 +1,158 @@
+# Bundled example configs, shown when the online store is unreachable.
+# They are examples shipped with the app, not community submissions.
+
+[[config]]
+id = "minimal"
+name = "Minimal"
+author = "WCG examples"
+description = "Thin borders, small gaps, no decoration. Clean and quiet."
+tags = ["minimal", "light"]
+version = "1.0"
+likes = 0
+hyprland_min = "0.57"
+[config.settings]
+gaps_in = 3
+gaps_out = 6
+border_size = 1
+rounding = 0
+active_border = { r = 28, g = 113, b = 216 }
+inactive_border = { r = 180, g = 180, b = 186 }
+active_opacity = 100
+inactive_opacity = 100
+dim_inactive = false
+dim_strength = 50
+blur = false
+shadow = false
+animations = true
+resize_on_border = false
+layout = "dwindle"
+
+[[config]]
+id = "soft-round"
+name = "Soft round"
+author = "WCG examples"
+description = "Large rounded corners with generous gaps and a pastel accent."
+tags = ["pastel", "round"]
+version = "1.0"
+likes = 0
+hyprland_min = "0.57"
+[config.settings]
+gaps_in = 10
+gaps_out = 24
+border_size = 3
+rounding = 16
+active_border = { r = 244, g = 143, b = 177 }
+inactive_border = { r = 120, g = 110, b = 130 }
+active_opacity = 100
+inactive_opacity = 92
+dim_inactive = false
+dim_strength = 50
+blur = true
+shadow = true
+animations = true
+resize_on_border = false
+layout = "dwindle"
+
+[[config]]
+id = "night"
+name = "Night"
+author = "WCG examples"
+description = "Dimmed inactive windows and a cool blue border for late work."
+tags = ["dark", "focus"]
+version = "1.0"
+likes = 0
+hyprland_min = "0.57"
+[config.settings]
+gaps_in = 6
+gaps_out = 14
+border_size = 2
+rounding = 8
+active_border = { r = 91, g = 140, b = 255 }
+inactive_border = { r = 50, g = 52, b = 60 }
+active_opacity = 100
+inactive_opacity = 85
+dim_inactive = true
+dim_strength = 35
+blur = true
+shadow = false
+animations = true
+resize_on_border = false
+layout = "master"
+
+[[config]]
+id = "performance"
+name = "Performance"
+author = "WCG examples"
+description = "Every effect off: the lightest setup for weak hardware."
+tags = ["fast", "low-end"]
+version = "1.0"
+likes = 0
+hyprland_min = "0.57"
+[config.settings]
+gaps_in = 4
+gaps_out = 8
+border_size = 2
+rounding = 0
+active_border = { r = 120, g = 200, b = 120 }
+inactive_border = { r = 68, g = 68, b = 68 }
+active_opacity = 100
+inactive_opacity = 100
+dim_inactive = false
+dim_strength = 50
+blur = false
+shadow = false
+animations = false
+resize_on_border = false
+layout = "dwindle"
+
+[[config]]
+id = "glass"
+name = "Glass"
+author = "WCG examples"
+description = "Slightly transparent windows with blur, for powerful machines."
+tags = ["transparent", "blur"]
+version = "1.0"
+likes = 0
+hyprland_min = "0.57"
+[config.settings]
+gaps_in = 8
+gaps_out = 20
+border_size = 2
+rounding = 12
+active_border = { r = 180, g = 160, b = 255 }
+inactive_border = { r = 70, g = 70, b = 90 }
+active_opacity = 92
+inactive_opacity = 80
+dim_inactive = false
+dim_strength = 50
+blur = true
+shadow = true
+animations = true
+resize_on_border = false
+layout = "dwindle"
+
+[[config]]
+id = "terminal-green"
+name = "Terminal green"
+author = "WCG examples"
+description = "Retro green borders, square corners, tight tiling."
+tags = ["retro", "dark"]
+version = "1.0"
+likes = 0
+hyprland_min = "0.57"
+[config.settings]
+gaps_in = 2
+gaps_out = 4
+border_size = 2
+rounding = 0
+active_border = { r = 60, g = 220, b = 100 }
+inactive_border = { r = 30, g = 60, b = 40 }
+active_opacity = 100
+inactive_opacity = 100
+dim_inactive = true
+dim_strength = 40
+blur = false
+shadow = false
+animations = true
+resize_on_border = false
+layout = "master"
