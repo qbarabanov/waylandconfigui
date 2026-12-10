@@ -1,0 +1,343 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: waylandconfigui\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "PREVIEW"
+msgstr "ПРЕДПРОСМОТР"
+
+msgid "Blur {} · Shadows {} · Animations {}"
+msgstr "Размытие: {} · Тени: {} · Анимации: {}"
+
+msgid "on"
+msgstr "вкл"
+
+msgid "off"
+msgstr "выкл"
+
+msgid "One-time setup: add this line to the end of your hyprland.lua"
+msgstr "Разовая настройка: добавьте эту строку в конец hyprland.lua"
+
+msgid "WINDOWS"
+msgstr "ОКНА"
+
+msgid "Inner gaps"
+msgstr "Отступ внутри"
+
+msgid "Outer gaps"
+msgstr "Отступ снаружи"
+
+msgid "Border size"
+msgstr "Толщина рамки"
+
+msgid "Rounding"
+msgstr "Скругление"
+
+msgid "Layout"
+msgstr "Раскладка"
+
+msgid "Dwindle"
+msgstr "Dwindle"
+
+msgid "Master"
+msgstr "Master"
+
+msgid "Resize on border"
+msgstr "Тянуть за рамку"
+
+msgid "ACTIVE BORDER"
+msgstr "РАМКА АКТИВНОГО ОКНА"
+
+msgid "INACTIVE BORDER"
+msgstr "РАМКА НЕАКТИВНОГО ОКНА"
+
+msgid "TRANSPARENCY AND DIMMING"
+msgstr "ПРОЗРАЧНОСТЬ И ЗАТЕМНЕНИЕ"
+
+msgid "Active opacity"
+msgstr "Непрозр. активного"
+
+msgid "Inactive opacity"
+msgstr "Непрозр. неактивного"
+
+msgid "Dim inactive"
+msgstr "Затемнять неактивные"
+
+msgid "Dim strength"
+msgstr "Сила затемнения"
+
+msgid "EFFECTS (TURN OFF FOR BEST PERFORMANCE)"
+msgstr "ЭФФЕКТЫ (ОТКЛЮЧИТЕ ДЛЯ СКОРОСТИ)"
+
+msgid "Blur"
+msgstr "Размытие"
+
+msgid "Shadows"
+msgstr "Тени"
+
+msgid "Animations"
+msgstr "Анимации"
+
+msgid "Switch to light theme"
+msgstr "Включить светлую тему"
+
+msgid "Switch to dark theme"
+msgstr "Включить тёмную тему"
+
+msgid "Menu"
+msgstr "Меню"
+
+msgid "Soon"
+msgstr "Скоро"
+
+msgid "Colour"
+msgstr "Цвет"
+
+msgid "Red"
+msgstr "Красный"
+
+msgid "Green"
+msgstr "Зелёный"
+
+msgid "Blue"
+msgstr "Синий"
+
+msgid "Presets"
+msgstr "Образцы"
+
+msgid "by {}"
+msgstr "автор: {}"
+
+msgid "Inner / outer gaps"
+msgstr "Отступы внутр. / внеш."
+
+msgid "Border / rounding"
+msgstr "Рамка / скругление"
+
+msgid "Active border"
+msgstr "Рамка активного"
+
+msgid "Inactive border"
+msgstr "Рамка неактивного"
+
+msgid "Opacity active / inactive"
+msgstr "Непрозр. активного / неактивного"
+
+msgid "Blur · Shadows · Animations"
+msgstr "Размытие · Тени · Анимации"
+
+msgid "Store entries are plain numbers and colours. Loading one only fills the editor; nothing changes until you press Apply."
+msgstr "Записи магазина — это только числа и цвета. Загрузка лишь заполняет редактор; ничего не изменится, пока вы не нажмёте «Применить»."
+
+msgid "‹ Back"
+msgstr "‹ Назад"
+
+msgid "Community configs"
+msgstr "Конфиги сообщества"
+
+msgid "Refresh"
+msgstr "Обновить"
+
+
+msgid "Loading…"
+msgstr "Загрузка…"
+
+msgid "No configs found."
+msgstr "Конфигов не найдено."
+
+msgid "Load into editor"
+msgstr "Загрузить в редактор"
+
+msgid "Appearance"
+msgstr "Внешний вид"
+
+msgid "Input"
+msgstr "Ввод"
+
+msgid "Keybindings"
+msgstr "Клавиши"
+
+msgid "Monitors"
+msgstr "Мониторы"
+
+msgid "About"
+msgstr "О WCG"
+
+msgid "Community"
+msgstr "Сообщество"
+
+
+msgid "{} · connected"
+msgstr "{} · подключено"
+
+msgid "{} · not connected"
+msgstr "{} · не подключено"
+
+msgid "Revert"
+msgstr "Отменить"
+
+msgid "Apply"
+msgstr "Применить"
+
+msgid "GitHub repository"
+msgstr "Репозиторий на GitHub"
+
+msgid "Report a problem"
+msgstr "Сообщить о проблеме"
+
+msgid "About WCG"
+msgstr "О WCG"
+
+msgid "Space between neighbouring windows, in pixels."
+msgstr "Расстояние между соседними окнами в пикселях."
+
+msgid "Space between the windows and the screen edge."
+msgstr "Расстояние между окнами и краем экрана."
+
+msgid "Workspace gaps"
+msgstr "Отступ столов"
+
+msgid "Extra gap between workspaces. It is added to the outer gaps."
+msgstr "Дополнительный отступ между рабочими столами. Прибавляется к внешним отступам."
+
+msgid "Thickness of the window border. 0 removes borders."
+msgstr "Толщина рамки окна. 0 убирает рамки."
+
+msgid "How round the window corners are, in pixels."
+msgstr "Насколько скруглены углы окон, в пикселях."
+
+msgid "Dwindle splits the screen like a tree: every new window halves the focused one. Master keeps one big window and a stack of the others."
+msgstr "Dwindle делит экран как дерево: каждое новое окно делит пополам активное. Master держит одно большое окно и стопку остальных."
+
+msgid "Lets you resize windows by dragging their border with the mouse."
+msgstr "Позволяет менять размер окна, перетаскивая его рамку мышью."
+
+msgid "Grab area"
+msgstr "Зона захвата"
+
+msgid "How many pixels outside the border still count for dragging. Works only with Resize on border."
+msgstr "Сколько пикселей за рамкой тоже считаются зоной перетаскивания. Работает только вместе с «Тянуть за рамку»."
+
+msgid "Resize cursor"
+msgstr "Курсор изменения"
+
+msgid "Shows a resize cursor when the pointer is over the border. Works only with Resize on border."
+msgstr "Показывает курсор изменения размера над рамкой. Работает только вместе с «Тянуть за рамку»."
+
+msgid "No floating border"
+msgstr "Плавающие без рамки"
+
+msgid "Does not draw borders around floating windows."
+msgstr "Не рисовать рамки вокруг плавающих окон."
+
+msgid "BORDER BEHAVIOUR"
+msgstr "ПОВЕДЕНИЕ РАМОК"
+
+msgid "How solid the focused window is. 100% is fully opaque."
+msgstr "Насколько непрозрачно окно в фокусе. 100% — полностью непрозрачное."
+
+msgid "How solid windows without focus are."
+msgstr "Насколько непрозрачны окна без фокуса."
+
+msgid "Fullscreen opacity"
+msgstr "Полноэкранное окно"
+
+msgid "How solid fullscreen windows are."
+msgstr "Насколько непрозрачны окна на весь экран."
+
+msgid "Darkens windows that do not have focus, so the active one stands out."
+msgstr "Затемняет окна без фокуса, чтобы активное выделялось."
+
+msgid "How dark the inactive windows become."
+msgstr "Насколько темнее становятся неактивные окна."
+
+msgid "Dim around"
+msgstr "Затемнение вокруг"
+
+msgid "Darkening of the screen around windows that use the dim around window rule (for example dialogs). Has no effect without that rule."
+msgstr "Затемнение экрана вокруг окон с правилом dim around (например, диалогов). Без этого правила ничего не меняет."
+
+msgid "Blurs what is behind transparent windows. Costs graphics performance."
+msgstr "Размывает то, что за прозрачными окнами. Тратит ресурсы видеокарты."
+
+msgid "Blur size"
+msgstr "Радиус размытия"
+
+msgid "Blur radius. Larger is softer and slower."
+msgstr "Радиус размытия. Больше — мягче, но медленнее."
+
+msgid "Blur passes"
+msgstr "Проходов размытия"
+
+msgid "How many times the blur is repeated. More passes look smoother and cost more."
+msgstr "Сколько раз повторяется размытие. Больше проходов — глаже, но дороже."
+
+msgid "Blur X-ray"
+msgstr "Размытие X-ray"
+
+msgid "Floating windows ignore the tiled windows behind them when blurring. Cheaper."
+msgstr "Плавающие окна при размытии не учитывают тайловые окна под ними. Дешевле."
+
+msgid "Draws a soft shadow under windows."
+msgstr "Рисует мягкую тень под окнами."
+
+msgid "Shadow range"
+msgstr "Размер тени"
+
+msgid "How far the shadow spreads, in pixels."
+msgstr "Как далеко расходится тень, в пикселях."
+
+msgid "Shadow sharpness"
+msgstr "Резкость тени"
+
+msgid "How quickly the shadow fades: 1 is soft, 4 falls off sharply."
+msgstr "Как быстро тень исчезает: 1 — мягкая, 4 — резко обрывается."
+
+msgid "BLUR AND SHADOWS (TURN OFF FOR BEST PERFORMANCE)"
+msgstr "РАЗМЫТИЕ И ТЕНИ (ОТКЛЮЧИТЕ ДЛЯ СКОРОСТИ)"
+
+msgid "Smooth window movement and fades. Turn off for the snappiest feel and less load."
+msgstr "Плавное движение и появление окон. Отключите, чтобы всё работало мгновенно и с меньшей нагрузкой."
+
+msgid "Variable refresh"
+msgstr "Переменная частота"
+
+msgid "Redraws the screen only when something changes. Saves power, so leave it on."
+msgstr "Перерисовывает экран только при изменениях. Экономит энергию, лучше оставить включённым."
+
+msgid "Allow tearing"
+msgstr "Разрешить tearing"
+
+msgid "Lets games skip vsync for lower input lag, at the cost of possible screen tearing. Games also need a window rule in your config."
+msgstr "Позволяет играм пропускать вертикальную синхронизацию ради меньшей задержки, возможны разрывы кадров. Для игр нужно ещё правило окна в вашем конфиге."
+
+msgid "Hide Hyprland logo"
+msgstr "Скрыть логотип"
+
+msgid "Hides the Hyprland logo on the empty wallpaper."
+msgstr "Скрывает логотип Hyprland на пустых обоях."
+
+msgid "Hide splash text"
+msgstr "Скрыть надпись"
+
+msgid "Hides the random splash text on the wallpaper."
+msgstr "Скрывает случайную надпись на обоях."
+
+msgid "ANIMATIONS AND PERFORMANCE"
+msgstr "АНИМАЦИИ И ПРОИЗВОДИТЕЛЬНОСТЬ"
+
+msgid "Windows"
+msgstr "Окна"
+
+msgid "Colours"
+msgstr "Цвета"
+
+msgid "Effects"
+msgstr "Эффекты"
+
+msgid "Performance"
+msgstr "Система"
