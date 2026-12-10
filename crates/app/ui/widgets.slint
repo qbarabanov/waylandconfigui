@@ -1,0 +1,685 @@
+// Reusable controls in a flat GTK/libadwaita style.
+import { Palette, AppState, Look } from "theme.slint";
+
+// On/off switch (a rounded track with a sliding knob). Keyboard: Space or Enter toggles.
+// `toggled` fires only for user input, not when the value is set from code.
+export component Switch inherits Rectangle {
+    in-out property <bool> checked;
+    in property <string> label;
+    callback toggled(bool);
+    min-width: 50px;
+    max-width: 50px;
+    accessible-role: checkbox;
+    accessible-label: root.label;
+    accessible-checked: root.checked;
+    accessible-action-default => {
+        root.checked = !root.checked;
+        root.toggled(root.checked);
+    }
+    Rectangle {
+        width: 50px;
+        height: 26px;
+        y: (parent.height - self.height) / 2;
+        border-radius: 13px;
+        background: root.checked ? Palette.accent : Palette.track;
+        border-width: 1px;
+        border-color: root.checked ? Palette.accent : Palette.control-border;
+        Rectangle {
+            x: root.checked ? 26px : 2px;
+            y: 2px;
+            width: 20px;
+            height: 20px;
+            border-radius: 10px;
+            background: #ffffff;
+            border-width: 1px;
+            border-color: Palette.control-border;
+            animate x { duration: 100ms; easing: ease-out; }
+        }
+    }
+    TouchArea {
+        clicked => {
+            root.checked = !root.checked;
+            root.toggled(root.checked);
+        }
+    }
+}
+
+// Horizontal slider drawn from plain rectangles (no images, no effects).
+// `edited` fires only for user input, so loading values from code does not mark the page dirty.
+export component Slider inherits Rectangle {
+    in-out property <float> value;
+    in property <float> minimum: 0;
+    in property <float> maximum: 100;
+    in property <string> label;
+    callback edited();
+    min-height: 32px;
+    accessible-role: slider;
+    accessible-label: root.label;
+    accessible-value: root.value;
+    accessible-value-minimum: root.minimum;
+    accessible-value-maximum: root.maximum;
+    accessible-value-step: 1;
+    accessible-action-increment => { root.nudge(1); }
+    accessible-action-decrement => { root.nudge(-1); }
+
+    function nudge(delta: float) {
+        root.value = Math.min(root.maximum, Math.max(root.minimum, Math.round(root.value) + delta));
+        root.edited();
+    }
+    function from-x(x: length) {
+        root.value = Math.round(Math.min(1, Math.max(0, (x - 10px) / (root.width - 20px))) * (root.maximum - root.minimum) + root.minimum);
+        root.edited();
+    }
+
+    Rectangle {
+        x: 0px;
+        y: (parent.height - self.height) / 2;
+        width: parent.width;
+        height: 6px;
+        border-radius: 3px;
+        background: Palette.track;
+    }
+    Rectangle {
+        x: 0px;
+        y: (parent.height - self.height) / 2;
+        height: 6px;
+        border-radius: 3px;
+        background: Palette.accent;
+        width: knob.x + 10px;
+    }
+    knob := Rectangle {
+        width: 20px;
+        height: 20px;
+        border-radius: 10px;
+        y: (parent.height - self.height) / 2;
+        x: (root.value - root.minimum) / (root.maximum - root.minimum) * (root.width - self.width);
+        background: #ffffff;
+        border-width: fs.has-focus ? 2px : 1px;
+        border-color: fs.has-focus ? Palette.accent : Palette.control-border;
+    }
+    fs := FocusScope {
+        key-pressed(e) => {
+            if (e.text == Key.LeftArrow) { root.nudge(-1); return accept; }
+            if (e.text == Key.RightArrow) { root.nudge(1); return accept; }
+            return reject;
+        }
+        TouchArea {
+            pointer-event(e) => {
+                if (e.button == PointerEventButton.left && e.kind == PointerEventKind.down) {
+                    fs.focus();
+                    root.from-x(self.mouse-x);
+                }
+            }
+            moved => { root.from-x(self.mouse-x); }
+        }
+    }
+}
+
+// Push button. `primary` makes it the accent-coloured default action (Apply).
+export component Button inherits Rectangle {
+    in property <string> text;
+    in property <bool> primary: false;
+    in property <bool> enabled: true;
+    callback clicked();
+    width: 104px;
+    height: 36px;
+    border-radius: 6px;
+    background: root.primary ? Palette.accent : Palette.button;
+    opacity: root.enabled ? 1 : 0.4;
+    border-width: fs.has-focus ? 2px : 1px;
+    border-color: fs.has-focus ? Palette.label : (root.primary ? Palette.accent : Palette.control-border);
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-enabled: root.enabled;
+    accessible-action-default => { if (root.enabled) { root.clicked(); } }
+    Text {
+        text: root.text;
+        color: root.primary ? Palette.on-accent : Palette.label;
+        font-size: 15px;
+        font-weight: 500;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    fs := FocusScope {
+        enabled: root.enabled;
+        key-pressed(e) => {
+            if (e.text == " " || e.text == "\n") { root.clicked(); return accept; }
+            return reject;
+        }
+        TouchArea {
+            enabled: root.enabled;
+            clicked => { fs.focus(); root.clicked(); }
+        }
+    }
+}
+
+// One button that swaps the theme. The sun and the moon cross-fade and slide.
+// Transparent so it never stands out, in either theme.
+export component ThemeButton inherits Rectangle {
+    callback clicked();
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: ta.has-hover ? Palette.separator : transparent;
+    border-width: fs.has-focus ? 2px : 1px;
+    border-color: fs.has-focus ? Palette.accent : Palette.control-border;
+    accessible-role: button;
+    accessible-label: Palette.dark ? @tr("" => "Switch to light theme") : @tr("" => "Switch to dark theme");
+    accessible-action-default => { root.clicked(); }
+
+    Path {
+        x: 8px;
+        y: Palette.dark ? 18px : 8px;
+        width: 24px;
+        height: 24px;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        commands: "M12 8 A4 4 0 1 1 12 16 A4 4 0 1 1 12 8 Z M12 1 V4 M12 20 V23 M1 12 H4 M20 12 H23 M4.2 4.2 L6.3 6.3 M17.7 17.7 L19.8 19.8 M4.2 19.8 L6.3 17.7 M17.7 6.3 L19.8 4.2";
+        stroke: ta.has-hover ? Palette.label : Palette.secondary;
+        stroke-width: 1.8px;
+        stroke-line-cap: round;
+        fill: transparent;
+        opacity: Palette.dark ? 0 : 1;
+        animate opacity, y { duration: 250ms; easing: ease-in-out; }
+    }
+    Path {
+        x: 8px;
+        y: Palette.dark ? 8px : -2px;
+        width: 24px;
+        height: 24px;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        commands: "M21 12.8 A9 9 0 1 1 11.2 3 A7 7 0 0 0 21 12.8 Z";
+        stroke: ta.has-hover ? Palette.label : Palette.secondary;
+        stroke-width: 1.8px;
+        stroke-line-join: round;
+        fill: transparent;
+        opacity: Palette.dark ? 1 : 0;
+        animate opacity, y { duration: 250ms; easing: ease-in-out; }
+    }
+    fs := FocusScope {
+        key-pressed(e) => {
+            if (e.text == " " || e.text == "\n") { root.clicked(); return accept; }
+            return reject;
+        }
+        ta := TouchArea {
+            clicked => { fs.focus(); root.clicked(); }
+        }
+    }
+}
+
+// The "three dots" button that opens the app menu.
+export component MenuButton inherits Rectangle {
+    callback clicked();
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: ta.has-hover ? Palette.separator : transparent;
+    border-width: fs.has-focus ? 2px : 1px;
+    border-color: fs.has-focus ? Palette.accent : Palette.control-border;
+    accessible-role: button;
+    accessible-label: @tr("" => "Menu");
+    accessible-action-default => { root.clicked(); }
+    for i in 3 : Rectangle {
+        x: (parent.width - self.width) / 2;
+        y: 11px + i * 8px;
+        width: 4px;
+        height: 4px;
+        border-radius: 2px;
+        background: ta.has-hover ? Palette.label : Palette.secondary;
+    }
+    fs := FocusScope {
+        key-pressed(e) => {
+            if (e.text == " " || e.text == "\n") { root.clicked(); return accept; }
+            return reject;
+        }
+        ta := TouchArea {
+            clicked => { fs.focus(); root.clicked(); }
+        }
+    }
+}
+
+// One row of the app menu.
+export component MenuItem inherits Rectangle {
+    in property <string> text;
+    in property <bool> checked: false;
+    callback clicked();
+    height: 36px;
+    border-radius: 8px;
+    background: ta.has-hover ? Palette.separator : transparent;
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-action-default => { root.clicked(); }
+    Text {
+        x: 12px;
+        text: root.text;
+        color: Palette.label;
+        font-size: 14px;
+        vertical-alignment: center;
+        height: parent.height;
+    }
+    if root.checked : Path {
+        x: parent.width - 30px;
+        y: 11px;
+        width: 14px;
+        height: 14px;
+        viewbox-width: 14;
+        viewbox-height: 14;
+        commands: "M2 7.5 L5.5 11 L12 3";
+        stroke: Palette.accent;
+        stroke-width: 2px;
+        stroke-line-cap: round;
+        stroke-line-join: round;
+        fill: transparent;
+    }
+    ta := TouchArea { clicked => { root.clicked(); } }
+}
+
+// App logo: a rounded accent square with a tiling glyph (one tall tile, two small ones).
+export component LogoMark inherits Rectangle {
+    in property <length> size: 36px;
+    width: root.size;
+    height: root.size;
+    border-radius: root.size * 0.25;
+    background: Palette.accent;
+    Rectangle { x: root.size * 0.22; y: root.size * 0.22; width: root.size * 0.24; height: root.size * 0.56; border-radius: root.size * 0.05; background: Palette.on-accent; }
+    Rectangle { x: root.size * 0.54; y: root.size * 0.22; width: root.size * 0.24; height: root.size * 0.25; border-radius: root.size * 0.05; background: Palette.on-accent; }
+    Rectangle { x: root.size * 0.54; y: root.size * 0.53; width: root.size * 0.24; height: root.size * 0.25; border-radius: root.size * 0.05; background: Palette.on-accent; opacity: 0.55; }
+}
+
+// Small rounded label, e.g. a tag.
+export component Chip inherits Rectangle {
+    in property <string> text;
+    background: Palette.button;
+    border-radius: 10px;
+    height: 22px;
+    width: t.preferred-width + 20px;
+    t := Text {
+        x: 10px;
+        text: root.text;
+        color: Palette.secondary;
+        font-size: 12px;
+        vertical-alignment: center;
+        height: parent.height;
+    }
+}
+
+// One mock window of a miniature desktop.
+component MockWin inherits Rectangle {
+    in property <bool> active: false;
+    in property <Look> look;
+    in property <float> scale: 1;
+    background: Palette.card.with-alpha((root.active ? look.active-opacity : look.inactive-opacity) / 100);
+    border-width: look.border-size == 0 ? 0px : Math.max(1, look.border-size * root.scale) * 1px;
+    border-color: root.active ? look.active-color : look.inactive-color;
+    border-radius: look.rounding * 0.6px * root.scale;
+    Rectangle {
+        x: 10px * root.scale;
+        y: 10px * root.scale;
+        width: min(parent.width - 20px * root.scale, 60px * root.scale);
+        height: Math.max(2, 6 * root.scale) * 1px;
+        border-radius: self.height / 2;
+        background: Palette.separator;
+    }
+    if !root.active && look.dim-inactive : Rectangle {
+        background: #000000.with-alpha(look.dim-strength / 100);
+        border-radius: parent.border-radius;
+    }
+}
+
+// Miniature desktop reflecting a `Look`. Used for the live preview and for store cards.
+export component MiniDesktop inherits Rectangle {
+    in property <Look> look;
+    in property <float> scale: 1;
+    background: Palette.desk;
+    border-radius: 12px * Math.max(0.5, root.scale);
+    clip: true;
+    HorizontalLayout {
+        padding: root.look.gaps-out * 0.5px * root.scale;
+        spacing: root.look.gaps-in * 0.6px * root.scale;
+        MockWin { active: true; look: root.look; scale: root.scale; }
+        if !root.look.layout-master : VerticalLayout {
+            spacing: root.look.gaps-in * 0.6px * root.scale;
+            MockWin { look: root.look; scale: root.scale; }
+            HorizontalLayout {
+                spacing: root.look.gaps-in * 0.6px * root.scale;
+                MockWin { look: root.look; scale: root.scale; }
+                MockWin { look: root.look; scale: root.scale; }
+            }
+        }
+        if root.look.layout-master : VerticalLayout {
+            spacing: root.look.gaps-in * 0.6px * root.scale;
+            MockWin { look: root.look; scale: root.scale; }
+            MockWin { look: root.look; scale: root.scale; }
+            MockWin { look: root.look; scale: root.scale; }
+        }
+    }
+}
+
+// A rounded white (or dark) panel that groups rows. Rows draw their own separators.
+export component Card inherits Rectangle {
+    background: Palette.card;
+    border-radius: 12px;
+    border-width: 1px;
+    border-color: Palette.separator;
+    VerticalLayout { @children }
+}
+
+// Row of pill-shaped tabs. `current` is the index of the selected one.
+// Used for the sub-tabs of the Appearance page.
+export component TabBar inherits Rectangle {
+    in property <[string]> items;
+    in-out property <int> current: 0;
+    height: 36px;
+    HorizontalLayout {
+        spacing: 6px;
+        alignment: start;
+        for item[i] in root.items : Rectangle {
+            width: label.preferred-width + 28px;
+            border-radius: 8px;
+            background: i == root.current ? Palette.accent-soft : (ta.has-hover ? Palette.separator : transparent);
+            accessible-role: AccessibleRole.tab;
+            accessible-label: item;
+            accessible-action-default => { root.current = i; }
+            label := Text {
+                x: 14px;
+                text: item;
+                color: i == root.current ? Palette.label : Palette.secondary;
+                font-size: 14px;
+                font-weight: i == root.current ? 600 : 400;
+                vertical-alignment: center;
+                height: parent.height;
+            }
+            ta := TouchArea { clicked => { root.current = i; } }
+        }
+    }
+}
+
+// A small "?" in a circle. Hover it to read what the setting does.
+// The bubble is a PopupWindow, so it floats above everything and is never clipped.
+export component HelpTip inherits Rectangle {
+    in property <string> text;
+    width: 16px;
+    height: 16px;
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: ta.has-hover ? Palette.accent : Palette.control-border;
+    background: ta.has-hover ? Palette.accent-soft : transparent;
+    accessible-role: AccessibleRole.text;
+    accessible-description: root.text;
+    Text {
+        width: parent.width;
+        height: parent.height;
+        text: "?";
+        font-size: 11px;
+        font-weight: 600;
+        color: ta.has-hover ? Palette.accent : Palette.secondary;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    tip := PopupWindow {
+        x: 24px;
+        y: -6px;
+        width: 290px;
+        // Rough height from the text length (about 7 px per character, 18 px per line).
+        height: 26px + Math.ceil(root.text.character-count * 7 / 266) * 18px;
+        close-policy: no-auto-close;
+        Rectangle {
+            background: Palette.card;
+            border-radius: 10px;
+            border-width: 1px;
+            border-color: Palette.control-border;
+            Text {
+                x: 12px;
+                y: 12px;
+                width: parent.width - 24px;
+                text: root.text;
+                color: Palette.label;
+                font-size: 13px;
+                wrap: word-wrap;
+            }
+        }
+    }
+    ta := TouchArea {
+        changed has-hover => {
+            if (self.has-hover) { tip.show(); } else { tip.close(); }
+        }
+    }
+}
+
+// One settings row: label (with an optional help tip) on the left, the control on the right.
+export component Row inherits Rectangle {
+    in property <string> label;
+    // Explanation shown in the "?" bubble; no bubble when empty.
+    in property <string> help;
+    in property <bool> last: false;
+    height: 56px;
+    HorizontalLayout {
+        padding-left: 16px;
+        padding-right: 16px;
+        spacing: 12px;
+        Rectangle {
+            width: 200px;
+            Text {
+                width: parent.width - 24px;
+                height: parent.height;
+                text: root.label;
+                color: Palette.label;
+                font-size: 15px;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+            if root.help != "" : HelpTip {
+                x: parent.width - 16px;
+                y: (parent.height - self.height) / 2;
+                text: root.help;
+            }
+        }
+        @children
+    }
+    if !root.last : Rectangle {
+        x: 16px;
+        y: parent.height - 1px;
+        width: parent.width - 16px;
+        height: 1px;
+        background: Palette.separator;
+    }
+}
+
+// Small grey heading above a card.
+export component SectionLabel inherits Text {
+    color: Palette.secondary;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+// One entry of the left sidebar. Unselected entries are pages that are not built yet.
+export component SidebarItem inherits Rectangle {
+    in property <string> text;
+    in property <bool> selected: false;
+    // Pages that exist can be opened; the others show "Soon" and ignore clicks.
+    in property <bool> available: false;
+    callback clicked();
+    height: 40px;
+    border-radius: 8px;
+    background: root.selected ? Palette.accent-soft : (root.available && ta.has-hover ? Palette.separator : transparent);
+    accessible-role: AccessibleRole.tab;
+    accessible-label: root.text;
+    HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 14px;
+        Text {
+            text: root.text;
+            color: root.selected ? Palette.label : Palette.secondary;
+            font-size: 15px;
+            font-weight: root.selected ? 600 : 400;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+        }
+        if !root.selected && !root.available : Text {
+            text: @tr("" => "Soon");
+            color: Palette.secondary;
+            font-size: 12px;
+            vertical-alignment: center;
+        }
+    }
+    ta := TouchArea {
+        enabled: root.available;
+        clicked => { root.clicked(); }
+    }
+}
+
+// A row with a slider and its value, e.g. "Inner gaps  ----o----  8 px".
+export component SliderRow inherits Rectangle {
+    in property <string> label;
+    in property <string> help;
+    in property <string> unit: "px";
+    in property <float> minimum: 0;
+    in property <float> maximum: 100;
+    in property <bool> last: false;
+    in-out property <float> value;
+    height: 56px;
+    Row {
+        label: root.label;
+        help: root.help;
+        last: root.last;
+        Slider {
+            label: root.label;
+            minimum: root.minimum;
+            maximum: root.maximum;
+            value <=> root.value;
+            edited => { AppState.dirty = true; }
+        }
+        Text {
+            text: "\{Math.round(root.value)} \{root.unit}";
+            color: Palette.secondary;
+            font-size: 14px;
+            width: 56px;
+            horizontal-alignment: right;
+            vertical-alignment: center;
+        }
+    }
+}
+
+// A row with a label, an optional help tip and an on/off switch.
+export component SwitchRow inherits Rectangle {
+    in property <string> label;
+    in property <string> help;
+    in property <bool> last: false;
+    in-out property <bool> checked;
+    height: 56px;
+    Row {
+        label: root.label;
+        help: root.help;
+        last: root.last;
+        Rectangle { horizontal-stretch: 1; }
+        Switch {
+            label: root.label;
+            checked <=> root.checked;
+            toggled => { AppState.dirty = true; }
+        }
+    }
+}
+
+// Two-option choice, for example Dwindle / Master.
+export component Choice inherits Rectangle {
+    in property <string> first-text;
+    in property <string> second-text;
+    in-out property <bool> second;
+    height: 56px;
+    HorizontalLayout {
+        alignment: end;
+        padding-right: 16px;
+        spacing: 0px;
+        for t[i] in [root.first-text, root.second-text] : Rectangle {
+            width: 88px;
+            height: 32px;
+            y: (parent.height - self.height) / 2;
+            border-radius: 6px;
+            background: (i == 1) == root.second ? Palette.accent : Palette.button;
+            border-width: 1px;
+            border-color: (i == 1) == root.second ? Palette.accent : Palette.control-border;
+            accessible-role: button;
+            accessible-label: t;
+            accessible-action-default => { root.second = i == 1; AppState.dirty = true; }
+            Text {
+                text: t;
+                color: (i == 1) == root.second ? Palette.on-accent : Palette.label;
+                font-size: 14px;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            TouchArea {
+                clicked => { root.second = i == 1; AppState.dirty = true; }
+            }
+        }
+    }
+}
+
+// Colour picker: three RGB sliders, a hex read-out and quick presets.
+export component ColorEditor inherits VerticalLayout {
+    in property <string> title;
+    in-out property <float> r;
+    in-out property <float> g;
+    in-out property <float> b;
+    spacing: 8px;
+    SectionLabel { text: root.title; }
+    Card {
+        Row {
+            label: @tr("" => "Colour");
+            Rectangle {
+                width: 32px;
+                height: 32px;
+                y: (parent.height - self.height) / 2;
+                border-radius: 6px;
+                background: rgb(Math.round(root.r), Math.round(root.g), Math.round(root.b));
+                border-width: 1px;
+                border-color: Palette.control-border;
+            }
+            Text {
+                text: AppState.hex(Math.round(root.r), Math.round(root.g), Math.round(root.b));
+                color: Palette.secondary;
+                font-family: "monospace";
+                font-size: 14px;
+                vertical-alignment: center;
+                horizontal-stretch: 1;
+            }
+        }
+        SliderRow { label: @tr("" => "Red"); maximum: 255; unit: ""; value <=> root.r; }
+        SliderRow { label: @tr("" => "Green"); maximum: 255; unit: ""; value <=> root.g; }
+        SliderRow { label: @tr("" => "Blue"); maximum: 255; unit: ""; value <=> root.b; }
+        Row {
+            label: @tr("" => "Presets");
+            last: true;
+            HorizontalLayout {
+                spacing: 6px;
+                alignment: end;
+                for c[i] in [#5b8cff, #33ccff, #b197fc, #ff8a65, #34c759, #ffffff, #595959, #444444] : Rectangle {
+                    width: 24px;
+                    height: 24px;
+                    y: (parent.height - self.height) / 2;
+                    border-radius: 6px;
+                    background: c;
+                    border-width: 1px;
+                    border-color: Palette.control-border;
+                    accessible-role: button;
+                    accessible-label: "Preset colour \{i + 1}";
+                    accessible-action-default => {
+                        root.r = c.red;
+                        root.g = c.green;
+                        root.b = c.blue;
+                        AppState.dirty = true;
+                    }
+                    TouchArea {
+                        clicked => {
+                            root.r = c.red;
+                            root.g = c.green;
+                            root.b = c.blue;
+                            AppState.dirty = true;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
