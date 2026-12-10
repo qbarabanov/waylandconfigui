@@ -1,0 +1,204 @@
+// WaylandConfiGui main window.
+//
+// File map:  theme.slint (colours + shared state)  ->  widgets.slint (controls)
+//            ->  appearance.slint (page 0)  /  store.slint (page 1, Community)  ->  main.slint (this file).
+//
+// Layout: sidebar (logo, pages) | header + current page | footer (Appearance page only).
+// `AppState.page` picks the page: 0 Appearance, 1 Community. The three-dots menu is drawn last so it sits on top.
+import { Palette, AppState, Look, StoreCard } from "theme.slint";
+import { Button, ThemeButton, MenuButton, MenuItem, LogoMark, SidebarItem } from "widgets.slint";
+import { AppearancePage, Preview } from "appearance.slint";
+import { StorePage } from "store.slint";
+
+export { Palette, AppState, Look, StoreCard }
+
+export component MainWindow inherits Window {
+    title: "WaylandConfiGui";
+    preferred-width: 1120px;
+    preferred-height: 740px;
+    min-width: 1040px;
+    min-height: 560px;
+    background: Palette.bg;
+
+    // Smooth light/dark transition: this number glides from 0 to 1 and back.
+    property <float> theme-t: Palette.dark ? 1 : 0;
+    animate theme-t { duration: 250ms; easing: ease-in-out; }
+    changed theme-t => { Palette.t = root.theme-t; }
+
+    HorizontalLayout {
+        Rectangle {
+            width: 200px;
+            background: Palette.sidebar;
+            VerticalLayout {
+                padding: 20px;
+                spacing: 6px;
+                alignment: start;
+                HorizontalLayout {
+                    height: 48px;
+                    spacing: 10px;
+                    LogoMark { y: (parent.height - self.height) / 2; }
+                    VerticalLayout {
+                        alignment: center;
+                        spacing: 0px;
+                        Text { text: "WCG"; color: Palette.label; font-size: 18px; font-weight: 700; }
+                        Text { text: "v\{AppState.version}"; color: Palette.secondary; font-size: 11px; opacity: 0.8; }
+                    }
+                }
+                SidebarItem { text: @tr("" => "Appearance"); selected: AppState.page == 0; available: true; clicked => { AppState.page = 0; } }
+                SidebarItem { text: @tr("" => "Community"); selected: AppState.page == 1; available: true; clicked => { AppState.open-store(); } }
+                SidebarItem { text: @tr("" => "Input"); }
+                SidebarItem { text: @tr("" => "Keybindings"); }
+                SidebarItem { text: @tr("" => "Monitors"); }
+                SidebarItem { text: @tr("" => "About"); }
+            }
+        }
+
+        VerticalLayout {
+            horizontal-stretch: 1;
+
+            Rectangle {
+                height: 72px;
+                HorizontalLayout {
+                    padding-left: 32px;
+                    padding-right: 24px;
+                    Text {
+                        text: AppState.page == 0 ? @tr("" => "Appearance") : @tr("" => "Community configs");
+                        color: Palette.label;
+                        font-size: 30px;
+                        font-weight: 700;
+                        vertical-alignment: center;
+                        horizontal-stretch: 1;
+                    }
+                    Rectangle {
+                        width: 40px;
+                        ThemeButton {
+                            y: (parent.height - self.height) / 2;
+                            clicked => {
+                                Palette.dark = !Palette.dark;
+                                AppState.theme-changed(Palette.dark);
+                            }
+                        }
+                    }
+                    Rectangle {
+                        width: 48px;
+                        MenuButton {
+                            x: 8px;
+                            y: (parent.height - self.height) / 2;
+                            clicked => { menu.show(); }
+                        }
+                    }
+                }
+            }
+
+            if AppState.page == 1 : StorePage { vertical-stretch: 1; }
+
+            if AppState.page == 0 : HorizontalLayout {
+                vertical-stretch: 1;
+                Flickable {
+                    horizontal-stretch: 1;
+                    content-width: self.width;
+                    AppearancePage {
+                        width: parent.width;
+                        padding-left: 32px;
+                        padding-right: 24px;
+                        padding-bottom: 24px;
+                    }
+                }
+                Rectangle {
+                    width: 340px;
+                    VerticalLayout {
+                        padding-right: 32px;
+                        alignment: start;
+                        Preview { }
+                    }
+                }
+            }
+
+            if AppState.page == 0 : Rectangle {
+                height: 72px;
+                background: Palette.sidebar;
+                HorizontalLayout {
+                    padding-left: 32px;
+                    padding-right: 32px;
+                    spacing: 12px;
+                    Rectangle {
+                        width: 8px;
+                        Rectangle {
+                            y: (parent.height - self.height) / 2;
+                            width: 8px;
+                            height: 8px;
+                            border-radius: 4px;
+                            background: AppState.connected ? Palette.ok : Palette.danger;
+                        }
+                    }
+                    Text {
+                        text: AppState.connected ? @tr("" => "{} · connected", AppState.compositor) : @tr("" => "{} · not connected", AppState.compositor);
+                        color: Palette.secondary;
+                        font-size: 13px;
+                        vertical-alignment: center;
+                    }
+                    Rectangle {
+                        width: 1px;
+                        Rectangle {
+                            y: (parent.height - self.height) / 2;
+                            width: 1px;
+                            height: 18px;
+                            background: Palette.control-border;
+                        }
+                    }
+                    Text {
+                        text: AppState.status;
+                        color: AppState.status-error ? Palette.danger : Palette.secondary;
+                        font-size: 14px;
+                        vertical-alignment: center;
+                        horizontal-stretch: 1;
+                        overflow: elide;
+                    }
+                    Rectangle {
+                        width: 104px;
+                        Button {
+                            y: (parent.height - self.height) / 2;
+                            text: @tr("" => "Revert");
+                            enabled: AppState.dirty && !AppState.busy;
+                            clicked => { AppState.revert(); }
+                        }
+                    }
+                    Rectangle {
+                        width: 104px;
+                        Button {
+                            y: (parent.height - self.height) / 2;
+                            text: @tr("" => "Apply");
+                            primary: true;
+                            enabled: AppState.dirty && !AppState.busy;
+                            clicked => { AppState.apply(); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    menu := PopupWindow {
+        x: root.width - 244px;
+        y: 64px;
+        width: 224px;
+        height: 202px;
+        close-policy: close-on-click-outside;
+        Rectangle {
+            background: Palette.card;
+            border-radius: 12px;
+            border-width: 1px;
+            border-color: Palette.control-border;
+            VerticalLayout {
+                padding: 6px;
+                spacing: 2px;
+                MenuItem { text: "English"; checked: AppState.language == "en"; clicked => { AppState.language-changed("en"); menu.close(); } }
+                MenuItem { text: "Русский"; checked: AppState.language == "ru"; clicked => { AppState.language-changed("ru"); menu.close(); } }
+                Rectangle { height: 9px; Rectangle { y: 4px; height: 1px; background: Palette.separator; } }
+                MenuItem { text: @tr("" => "GitHub repository"); clicked => { AppState.open-url("https://github.com/USERNAME/WaylandConfiGui"); menu.close(); } }
+                MenuItem { text: @tr("" => "Report a problem"); clicked => { AppState.open-url("https://github.com/USERNAME/WaylandConfiGui/issues"); menu.close(); } }
+                MenuItem { text: @tr("" => "About WCG"); clicked => { AppState.status-error = false; AppState.status = "WCG v\{AppState.version} · GPL-3.0"; menu.close(); } }
+            }
+        }
+    }
+}
