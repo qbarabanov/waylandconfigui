@@ -1,0 +1,134 @@
+// The Appearance page: settings on the left, a live example on the right.
+// Every row has a "?" tip that explains the option in plain words.
+import { Palette, AppState } from "theme.slint";
+import { TabBar, Card, SectionLabel, SliderRow, SwitchRow, Choice, ColorEditor, Row, MiniDesktop } from "widgets.slint";
+
+// Live example that reflects every setting on the page.
+export component Preview inherits VerticalLayout {
+    spacing: 8px;
+    SectionLabel { text: @tr("" => "PREVIEW"); }
+    MiniDesktop { height: 260px; look: AppState.look; }
+    Text {
+        text: @tr("" => "Blur {} · Shadows {} · Animations {}", AppState.blur ? @tr("" => "on") : @tr("" => "off"), AppState.shadow ? @tr("" => "on") : @tr("" => "off"), AppState.animations ? @tr("" => "on") : @tr("" => "off"));
+        color: Palette.secondary;
+        font-size: 13px;
+        wrap: word-wrap;
+    }
+}
+
+// All settings of the Appearance page. Each control is bound two-way to AppState,
+// so moving a slider updates the live preview immediately; nothing reaches the
+// compositor until the user presses Apply.
+export component AppearancePage inherits VerticalLayout {
+    spacing: 20px;
+    alignment: start;
+
+    if !AppState.connected : Rectangle {
+        background: Palette.accent-soft;
+        border-radius: 12px;
+        VerticalLayout {
+            padding: 16px;
+            spacing: 6px;
+            Text {
+                text: @tr("" => "One-time setup: add this line to the end of your hyprland.lua");
+                color: Palette.label;
+                font-size: 14px;
+                wrap: word-wrap;
+            }
+            Text {
+                text: AppState.connect-hint;
+                color: Palette.label;
+                font-size: 14px;
+                font-family: "monospace";
+                font-weight: 600;
+            }
+        }
+    }
+
+    // Sub-tabs keep the page short: each one groups related settings.
+    TabBar {
+        items: [@tr("" => "Windows"), @tr("" => "Colours"), @tr("" => "Effects"), @tr("" => "Performance")];
+        current <=> AppState.appearance-tab;
+    }
+
+    if AppState.appearance-tab == 0 : VerticalLayout {
+        spacing: 8px;
+        SectionLabel { text: @tr("" => "WINDOWS"); }
+        Card {
+            SliderRow { label: @tr("" => "Inner gaps"); help: @tr("" => "Space between neighbouring windows, in pixels."); maximum: 40; value <=> AppState.gaps-in; }
+            SliderRow { label: @tr("" => "Outer gaps"); help: @tr("" => "Space between the windows and the screen edge."); maximum: 60; value <=> AppState.gaps-out; }
+            SliderRow { label: @tr("" => "Workspace gaps"); help: @tr("" => "Extra gap between workspaces. It is added to the outer gaps."); maximum: 60; value <=> AppState.gaps-workspaces; }
+            SliderRow { label: @tr("" => "Border size"); help: @tr("" => "Thickness of the window border. 0 removes borders."); maximum: 10; value <=> AppState.border-size; }
+            SliderRow { label: @tr("" => "Rounding"); help: @tr("" => "How round the window corners are, in pixels."); maximum: 30; value <=> AppState.rounding; }
+            Row {
+                label: @tr("" => "Layout");
+                help: @tr("" => "Dwindle splits the screen like a tree: every new window halves the focused one. Master keeps one big window and a stack of the others.");
+                last: true;
+                Choice { first-text: @tr("" => "Dwindle"); second-text: @tr("" => "Master"); second <=> AppState.layout-master; horizontal-stretch: 1; }
+            }
+        }
+    }
+
+    if AppState.appearance-tab == 0 : VerticalLayout {
+        spacing: 8px;
+        SectionLabel { text: @tr("" => "BORDER BEHAVIOUR"); }
+        Card {
+            SwitchRow { label: @tr("" => "Resize on border"); help: @tr("" => "Lets you resize windows by dragging their border with the mouse."); checked <=> AppState.resize-on-border; }
+            SliderRow { label: @tr("" => "Grab area"); help: @tr("" => "How many pixels outside the border still count for dragging. Works only with Resize on border."); maximum: 30; value <=> AppState.grab-area; }
+            SwitchRow { label: @tr("" => "Resize cursor"); help: @tr("" => "Shows a resize cursor when the pointer is over the border. Works only with Resize on border."); checked <=> AppState.hover-icon; }
+            SwitchRow { label: @tr("" => "No floating border"); help: @tr("" => "Does not draw borders around floating windows."); last: true; checked <=> AppState.no-border-floating; }
+        }
+    }
+
+    if AppState.appearance-tab == 1 : ColorEditor {
+        title: @tr("" => "ACTIVE BORDER");
+        r <=> AppState.active-r;
+        g <=> AppState.active-g;
+        b <=> AppState.active-b;
+    }
+    if AppState.appearance-tab == 1 : ColorEditor {
+        title: @tr("" => "INACTIVE BORDER");
+        r <=> AppState.inactive-r;
+        g <=> AppState.inactive-g;
+        b <=> AppState.inactive-b;
+    }
+
+    if AppState.appearance-tab == 2 : VerticalLayout {
+        spacing: 8px;
+        SectionLabel { text: @tr("" => "TRANSPARENCY AND DIMMING"); }
+        Card {
+            SliderRow { label: @tr("" => "Active opacity"); help: @tr("" => "How solid the focused window is. 100% is fully opaque."); minimum: 10; maximum: 100; unit: "%"; value <=> AppState.active-opacity; }
+            SliderRow { label: @tr("" => "Inactive opacity"); help: @tr("" => "How solid windows without focus are."); minimum: 10; maximum: 100; unit: "%"; value <=> AppState.inactive-opacity; }
+            SliderRow { label: @tr("" => "Fullscreen opacity"); help: @tr("" => "How solid fullscreen windows are."); minimum: 10; maximum: 100; unit: "%"; value <=> AppState.fullscreen-opacity; }
+            SwitchRow { label: @tr("" => "Dim inactive"); help: @tr("" => "Darkens windows that do not have focus, so the active one stands out."); checked <=> AppState.dim-inactive; }
+            SliderRow { label: @tr("" => "Dim strength"); help: @tr("" => "How dark the inactive windows become."); maximum: 100; unit: "%"; value <=> AppState.dim-strength; }
+            SliderRow { label: @tr("" => "Dim around"); help: @tr("" => "Darkening of the screen around windows that use the dim around window rule (for example dialogs). Has no effect without that rule."); maximum: 100; unit: "%"; last: true; value <=> AppState.dim-around; }
+        }
+    }
+
+    if AppState.appearance-tab == 2 : VerticalLayout {
+        spacing: 8px;
+        SectionLabel { text: @tr("" => "BLUR AND SHADOWS (TURN OFF FOR BEST PERFORMANCE)"); }
+        Card {
+            SwitchRow { label: @tr("" => "Blur"); help: @tr("" => "Blurs what is behind transparent windows. Costs graphics performance."); checked <=> AppState.blur; }
+            SliderRow { label: @tr("" => "Blur size"); help: @tr("" => "Blur radius. Larger is softer and slower."); minimum: 1; maximum: 20; value <=> AppState.blur-size; }
+            SliderRow { label: @tr("" => "Blur passes"); help: @tr("" => "How many times the blur is repeated. More passes look smoother and cost more."); minimum: 1; maximum: 8; unit: ""; value <=> AppState.blur-passes; }
+            SwitchRow { label: @tr("" => "Blur X-ray"); help: @tr("" => "Floating windows ignore the tiled windows behind them when blurring. Cheaper."); checked <=> AppState.blur-xray; }
+            SwitchRow { label: @tr("" => "Shadows"); help: @tr("" => "Draws a soft shadow under windows."); checked <=> AppState.shadow; }
+            SliderRow { label: @tr("" => "Shadow range"); help: @tr("" => "How far the shadow spreads, in pixels."); maximum: 60; value <=> AppState.shadow-range; }
+            SliderRow { label: @tr("" => "Shadow sharpness"); help: @tr("" => "How quickly the shadow fades: 1 is soft, 4 falls off sharply."); minimum: 1; maximum: 4; last: true; unit: ""; value <=> AppState.shadow-power; }
+        }
+    }
+
+    if AppState.appearance-tab == 3 : VerticalLayout {
+        spacing: 8px;
+        SectionLabel { text: @tr("" => "ANIMATIONS AND PERFORMANCE"); }
+        Card {
+            SwitchRow { label: @tr("" => "Animations"); help: @tr("" => "Smooth window movement and fades. Turn off for the snappiest feel and less load."); checked <=> AppState.animations; }
+            SwitchRow { label: @tr("" => "Variable refresh"); help: @tr("" => "Redraws the screen only when something changes. Saves power, so leave it on."); checked <=> AppState.vfr; }
+            SwitchRow { label: @tr("" => "Allow tearing"); help: @tr("" => "Lets games skip vsync for lower input lag, at the cost of possible screen tearing. Games also need a window rule in your config."); checked <=> AppState.allow-tearing; }
+            SwitchRow { label: @tr("" => "Hide Hyprland logo"); help: @tr("" => "Hides the Hyprland logo on the empty wallpaper."); checked <=> AppState.no-logo; }
+            SwitchRow { label: @tr("" => "Hide splash text"); help: @tr("" => "Hides the random splash text on the wallpaper."); last: true; checked <=> AppState.no-splash; }
+        }
+    }
+}

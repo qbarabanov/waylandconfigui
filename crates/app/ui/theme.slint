@@ -1,0 +1,163 @@
+// Colours and shared application state.
+// Performance rule for the whole UI: solid fills only. No blur, no shadows, no gradients.
+
+// Colour palette for both themes.
+// `t` is the theme blend, 0 = light and 1 = dark. Every colour is `light.mix(dark, 1 - t)`,
+// so animating `t` fades the whole UI between themes. (A global cannot animate by itself,
+// so main.slint drives `t` from the window; see `theme-t` there.)
+export global Palette {
+    in-out property <bool> dark: false;
+    // 0 = light, 1 = dark. MainWindow animates it, so the whole UI fades between themes.
+    in-out property <float> t: 0;
+    out property <color> bg: #f2f2f7.mix(#000000, 1 - t);
+    out property <color> sidebar: #e9e9ef.mix(#111113, 1 - t);
+    out property <color> card: #ffffff.mix(#1c1c1e, 1 - t);
+    out property <color> separator: #e5e5ea.mix(#38383a, 1 - t);
+    out property <color> label: #000000.mix(#ffffff, 1 - t);
+    out property <color> secondary: #6c6c70.mix(#aeaeb2, 1 - t);
+    out property <color> accent: #1c71d8;
+    out property <color> accent-soft: #d5e5fa.mix(#1d3557, 1 - t);
+    out property <color> on-accent: #ffffff;
+    out property <color> track: #d4d4d8.mix(#3d3d40, 1 - t);
+    out property <color> button: #ebebed.mix(#3a3a3d, 1 - t);
+    out property <color> control-border: #c0c0c6.mix(#55555a, 1 - t);
+    out property <color> danger: #c0261b.mix(#ff8a80, 1 - t);
+    out property <color> ok: #1a7f4b.mix(#5fd39a, 1 - t);
+    out property <color> desk: #d1d6e0.mix(#0b0b0d, 1 - t);
+}
+
+// Everything the miniature desktop needs; used for the live preview and for store cards.
+export struct Look {
+    gaps-in: float,
+    gaps-out: float,
+    border-size: float,
+    rounding: float,
+    layout-master: bool,
+    resize-on-border: bool,
+    active-color: color,
+    inactive-color: color,
+    active-opacity: float,
+    inactive-opacity: float,
+    dim-inactive: bool,
+    dim-strength: float,
+    blur: bool,
+    shadow: bool,
+    animations: bool,
+}
+
+// One shared config in the community store.
+export struct StoreCard {
+    id: string,
+    name: string,
+    author: string,
+    description: string,
+    tags: [string],
+    version: string,
+    hyprland-min: string,
+    likes: int,
+    look: Look,
+    active-hex: string,
+    inactive-hex: string,
+}
+
+// All state shared between the UI and the Rust side (src/bridge.rs).
+// Rust reads and writes it through generated `get_*/set_*` functions and `on_*` callbacks.
+// Sliders use `float`; bridge.rs converts to whole numbers.
+export global AppState {
+    in property <string> version: "0.0.0";
+    in-out property <string> language: "en";
+    in property <string> compositor: "Hyprland";
+    in property <string> connect-hint;
+    in-out property <bool> connected: true;
+
+    // Windows
+    in-out property <float> gaps-in: 5;
+    in-out property <float> gaps-out: 20;
+    in-out property <float> border-size: 2;
+    in-out property <float> rounding: 0;
+    in-out property <bool> layout-master: false;
+    in-out property <bool> resize-on-border: false;
+
+    in-out property <float> gaps-workspaces: 0;
+    in-out property <float> grab-area: 15;
+    in-out property <bool> hover-icon: true;
+    in-out property <bool> no-border-floating: false;
+    in-out property <bool> allow-tearing: false;
+
+    // Border colours (0-255 per channel)
+    in-out property <float> active-r: 255;
+    in-out property <float> active-g: 255;
+    in-out property <float> active-b: 255;
+    in-out property <float> inactive-r: 68;
+    in-out property <float> inactive-g: 68;
+    in-out property <float> inactive-b: 68;
+    out property <color> active-color: rgb(Math.round(active-r), Math.round(active-g), Math.round(active-b));
+    out property <color> inactive-color: rgb(Math.round(inactive-r), Math.round(inactive-g), Math.round(inactive-b));
+
+    // Opacity and effects (percent)
+    in-out property <float> active-opacity: 100;
+    in-out property <float> inactive-opacity: 100;
+    in-out property <bool> dim-inactive: false;
+    in-out property <float> dim-strength: 50;
+    in-out property <bool> blur: true;
+    in-out property <bool> shadow: true;
+    in-out property <bool> animations: true;
+
+    // Extra decoration and misc settings
+    in-out property <float> fullscreen-opacity: 100;
+    in-out property <float> dim-around: 40;
+    in-out property <float> blur-size: 8;
+    in-out property <float> blur-passes: 1;
+    in-out property <bool> blur-xray: false;
+    in-out property <float> shadow-range: 4;
+    in-out property <float> shadow-power: 3;
+    in-out property <bool> vfr: true;
+    in-out property <bool> no-logo: false;
+    in-out property <bool> no-splash: false;
+
+    // The part of the state that the miniature desktop draws.
+    out property <Look> look: {
+        gaps-in: gaps-in,
+        gaps-out: gaps-out,
+        border-size: border-size,
+        rounding: rounding,
+        layout-master: layout-master,
+        resize-on-border: resize-on-border,
+        active-color: active-color,
+        inactive-color: inactive-color,
+        active-opacity: active-opacity,
+        inactive-opacity: inactive-opacity,
+        dim-inactive: dim-inactive,
+        dim-strength: dim-strength,
+        blur: blur,
+        shadow: shadow,
+        animations: animations,
+    };
+
+    // Selected sub-tab of the Appearance page (0 Windows, 1 Colours, 2 Effects, 3 Performance).
+    in-out property <int> appearance-tab: 0;
+
+    // Community store
+    // Current page: 0 Appearance, 1 Community.
+    in-out property <int> page: 0;
+    // Index of the opened card, -1 shows the list.
+    in-out property <int> store-selected: -1;
+    in property <[StoreCard]> store-items;
+    in-out property <string> store-status;
+    in-out property <bool> store-busy: false;
+
+    in-out property <bool> dirty: false;
+    in-out property <bool> busy: false;
+    in-out property <string> status;
+    in-out property <bool> status-error: false;
+
+    pure callback hex(int, int, int) -> string;
+    callback apply();
+    callback revert();
+    callback theme-changed(bool);
+    callback language-changed(string);
+    callback open-store();
+    callback store-refresh();
+    callback store-load(int);
+    callback open-url(string);
+}
