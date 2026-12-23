@@ -3,7 +3,7 @@
 #
 # Rewrites history with git-filter-branch: every rewritten commit gets a new
 # hash, while the old history stays reachable under refs/original/.
-# Requires git and GNU date (WSL, Linux, Git Bash on Windows).
+# Requires git and a GNU-compatible `date -d` (Linux, WSL, Git Bash on Windows).
 set -euo pipefail
 
 usage() {
@@ -56,6 +56,10 @@ git rev-parse --verify HEAD >/dev/null 2>&1 || die "the repository has no commit
 command -v git >/dev/null 2>&1 || die "git is required"
 command -v date >/dev/null 2>&1 || die "date is required"
 
+if ! date -u -d "2000-01-01T00:00:00Z +1 day" +%s >/dev/null 2>&1; then
+    die "date must be GNU-compatible (it has to support 'date -d \"...Z +1 day\"'); on macOS install coreutils"
+fi
+
 case "$offset" in
     [+-]*) ;;
     *) die "offset must start with + or - (examples: '+5 days', '-2 hours')" ;;
@@ -94,7 +98,8 @@ shift_date() {
     tz_seconds=$((0 - tz_neg))
     wall=$((epoch + tz_seconds))
     wall_text=$(date -u -d "@$wall" +%Y-%m-%dT%H:%M:%S) || exit 1
-    shifted_wall=$(date -u -d "$wall_text $WC_DATE_OFFSET" +%s) || exit 1
+    # The trailing Z is required: without it GNU date parses "+5" as a timezone.
+    shifted_wall=$(date -u -d "${wall_text}Z $WC_DATE_OFFSET" +%s) || exit 1
     shifted=$((shifted_wall - tz_seconds))
     printf "@%s %s" "$shifted" "$tz"
 }
@@ -107,7 +112,7 @@ export GIT_AUTHOR_DATE GIT_COMMITTER_DATE
 before=$(git rev-parse --short HEAD)
 echo "Rewriting history: shifting author and committer dates by '$offset'..."
 if ! git filter-branch --env-filter "$date_filter" -- "${rev_args[@]}"; then
-    echo "error: git filter-branch failed; the original refs are still under refs/original/" >&2
+    echo "error: git filter-branch failed; the original history is still on your branches or under refs/original/" >&2
     exit 1
 fi
 
