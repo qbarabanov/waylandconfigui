@@ -335,3 +335,111 @@ msgstr "Эффекты"
 
 msgid "Performance"
 msgstr "Система"
+
+msgid "Floating gaps"
+msgstr "Отступ плавающих"
+
+msgid "Gap between floating windows and the screen edges, in pixels."
+msgstr "Отступ между плавающими окнами и краями экрана в пикселях."
+
+msgid "Rounding power"
+msgstr "Форма скругления"
+
+msgid "Curve shape of the corners: 1 is nearly square, 2 is a circle, higher is sharper. It only matters when rounding is above 0."
+msgstr "Форма кривой углов: 1 — почти квадрат, 2 — круг, больше — острее. Влияет только при скруглении больше 0."
+
+msgid "SHADOW COLOUR"
+msgstr "ЦВЕТ ТЕНИ"
+
+msgid "GLOW COLOUR"
+msgstr "ЦВЕТ СВЕЧЕНИЯ"
+
+msgid "Dim modal parents"
+msgstr "Затемнять окна под диалогами"
+
+msgid "Darkens the parent window while a modal dialog is open."
+msgstr "Затемняет родительское окно, пока открыт модальный диалог."
+
+msgid "Dim special"
+msgstr "Затемнение special"
+
+msgid "How dark the rest of the screen becomes while a special workspace is open."
+msgstr "Насколько затемняется остальной экран, пока открыт специальный воркспейс (special)."
+
+msgid "Blur vibrancy"
+msgstr "Насыщенность размытия"
+
+msgid "Adds saturation to blurred colours. 0 leaves them as they are."
+msgstr "Повышает насыщенность цветов в размытых областях. 0 оставляет как есть."
+
+msgid "Blur popups"
+msgstr "Размывать попапы"
+
+msgid "Blurs the area behind menus and tooltips."
+msgstr "Размывает фон за меню и всплывающими подсказками."
+
+msgid "Blur special"
+msgstr "Размывать special"
+
+msgid "Blurs behind the special workspace. Expensive."
+msgstr "Размывает фон за специальным воркспейсом. Дорого."
+
+msgid "Blur ignores opacity"
+msgstr "Игнорировать прозрачность"
+
+msgid "The blur layer ignores window opacity, so transparent windows keep the full blur."
+msgstr "Слой размытия не учитывает прозрачность окна, поэтому прозрачные окна сохраняют полное размытие."
+
+msgid "Optimised blur"
+msgstr "Оптимизация размытия"
+
+msgid "Uses Hyprland's extra blur optimisations. Keep on for lower GPU load."
+msgstr "Включает дополнительные оптимизации размытия Hyprland. Оставьте включённым для меньшей нагрузки на GPU."
+
+msgid "Sharp shadow"
+msgstr "Резкая тень"
+
+msgid "Draws hard shadow edges instead of a soft falloff."
+msgstr "Рисует тень с жёсткими краями вместо мягкого затухания."
+
+msgid "Shadow scale"
+msgstr "Масштаб тени"
+
+msgid "Scales the shadow around the window. 100% keeps the normal size."
+msgstr "Масштабирует тень вокруг окна. 100% — обычный размер."
+
+msgid "Glow"
+msgstr "Свечение"
+
+msgid "Draws a soft inner glow just inside the window border."
+msgstr "Рисует мягкое внутреннее свечение у края рамки окна."
+
+msgid "Glow range"
+msgstr "Размер свечения"
+
+msgid "How far the inner glow reaches, in pixels."
+msgstr "Как далеко распространяется внутреннее свечение, в пикселях."
+
+msgid "Glow sharpness"
+msgstr "Резкость свечения"
+
+msgid "Falloff sharpness of the glow: 1 is soft, 4 is sharp."
+msgstr "Резкость затухания свечения: 1 — мягкое, 4 — резкое."
+
+msgid "Workspace wraparound"
+msgstr "Переход через край"
+
+msgid "When switching between the first and last workspace, slides in from the other side."
+msgstr "При переключении между первым и последним рабочим столом анимация идёт с другой стороны."
+
+msgid "Motion blur"
+msgstr "Размытие движения"
+
+msgid "Adds motion blur while moving or resizing windows. Costs performance."
+msgstr "Добавляет размытие при перемещении и изменении размера окон. Снижает производительность."
+
+msgid "Motion blur samples"
+msgstr "Кадры размытия движения"
+
+msgid "How many frames are blended for motion blur. More is smoother and slower."
+msgstr "Сколько кадров смешивается для размытия движения. Больше — плавнее и медленнее."

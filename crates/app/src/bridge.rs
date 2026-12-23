@@ -24,19 +24,42 @@ pub fn push(ui: &MainWindow, s: &Settings) {
     st.set_inactive_r(f32::from(s.inactive_border.r));
     st.set_inactive_g(f32::from(s.inactive_border.g));
     st.set_inactive_b(f32::from(s.inactive_border.b));
+    st.set_shadow_r(f32::from(s.shadow_color.r));
+    st.set_shadow_g(f32::from(s.shadow_color.g));
+    st.set_shadow_b(f32::from(s.shadow_color.b));
+    st.set_glow_r(f32::from(s.glow_color.r));
+    st.set_glow_g(f32::from(s.glow_color.g));
+    st.set_glow_b(f32::from(s.glow_color.b));
     st.set_active_opacity(s.active_opacity as f32);
     st.set_inactive_opacity(s.inactive_opacity as f32);
     st.set_dim_inactive(s.dim_inactive);
     st.set_dim_strength(s.dim_strength as f32);
     st.set_blur(s.blur);
+    st.set_blur_vibrancy(s.blur_vibrancy as f32);
+    st.set_blur_popups(s.blur_popups);
+    st.set_blur_special(s.blur_special);
+    st.set_blur_ignore_opacity(s.blur_ignore_opacity);
+    st.set_blur_new_optimizations(s.blur_new_optimizations);
     st.set_shadow(s.shadow);
+    st.set_shadow_sharp(s.shadow_sharp);
+    st.set_shadow_scale(s.shadow_scale as f32);
+    st.set_glow(s.glow);
+    st.set_glow_range(s.glow_range as f32);
+    st.set_glow_power(s.glow_power as f32);
     st.set_animations(s.animations);
+    st.set_motion_blur(s.motion_blur);
+    st.set_motion_blur_samples(s.motion_blur_samples as f32);
+    st.set_workspace_wraparound(s.workspace_wraparound);
     st.set_gaps_workspaces(s.gaps_workspaces as f32);
+    st.set_float_gaps(s.float_gaps as f32);
     st.set_grab_area(s.extend_border_grab_area as f32);
     st.set_hover_icon(s.hover_icon_on_border);
     st.set_allow_tearing(s.allow_tearing);
+    st.set_rounding_power(s.rounding_power as f32);
     st.set_fullscreen_opacity(s.fullscreen_opacity as f32);
     st.set_dim_around(s.dim_around as f32);
+    st.set_dim_modal(s.dim_modal);
+    st.set_dim_special(s.dim_special as f32);
     st.set_blur_size(s.blur_size as f32);
     st.set_blur_passes(s.blur_passes as f32);
     st.set_blur_xray(s.blur_xray);
@@ -75,20 +98,47 @@ pub fn pull(ui: &MainWindow) -> Settings {
             channel(st.get_inactive_g()),
             channel(st.get_inactive_b()),
         ),
+        shadow_color: Rgb::new(
+            channel(st.get_shadow_r()),
+            channel(st.get_shadow_g()),
+            channel(st.get_shadow_b()),
+        ),
+        glow_color: Rgb::new(
+            channel(st.get_glow_r()),
+            channel(st.get_glow_g()),
+            channel(st.get_glow_b()),
+        ),
         active_opacity: whole(st.get_active_opacity()),
         inactive_opacity: whole(st.get_inactive_opacity()),
         dim_inactive: st.get_dim_inactive(),
         dim_strength: whole(st.get_dim_strength()),
         blur: st.get_blur(),
+        blur_vibrancy: whole(st.get_blur_vibrancy()),
+        blur_popups: st.get_blur_popups(),
+        blur_special: st.get_blur_special(),
+        blur_ignore_opacity: st.get_blur_ignore_opacity(),
+        blur_new_optimizations: st.get_blur_new_optimizations(),
         shadow: st.get_shadow(),
+        shadow_sharp: st.get_shadow_sharp(),
+        shadow_scale: whole(st.get_shadow_scale()),
+        glow: st.get_glow(),
+        glow_range: whole(st.get_glow_range()),
+        glow_power: whole(st.get_glow_power()),
         animations: st.get_animations(),
+        motion_blur: st.get_motion_blur(),
+        motion_blur_samples: whole(st.get_motion_blur_samples()),
+        workspace_wraparound: st.get_workspace_wraparound(),
         resize_on_border: st.get_resize_on_border(),
         gaps_workspaces: whole(st.get_gaps_workspaces()),
+        float_gaps: whole(st.get_float_gaps()),
         extend_border_grab_area: whole(st.get_grab_area()),
         hover_icon_on_border: st.get_hover_icon(),
         allow_tearing: st.get_allow_tearing(),
+        rounding_power: whole(st.get_rounding_power()),
         fullscreen_opacity: whole(st.get_fullscreen_opacity()),
         dim_around: whole(st.get_dim_around()),
+        dim_modal: st.get_dim_modal(),
+        dim_special: whole(st.get_dim_special()),
         blur_size: whole(st.get_blur_size()),
         blur_passes: whole(st.get_blur_passes()),
         blur_xray: st.get_blur_xray(),
