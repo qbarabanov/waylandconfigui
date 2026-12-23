@@ -74,14 +74,6 @@ crates/
 
 Adding a compositor means adding a new backend crate that implements `Backend`.
 
-## Development
-
-```bash
-cargo fmt --all --check
-cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace
-```
-
 ## License
 
 [GPL-3.0](LICENSE). The UI toolkit [Slint](https://slint.dev) is used under GPLv3.
