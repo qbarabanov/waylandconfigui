@@ -443,3 +443,15 @@ msgstr "Кадры размытия движения"
 
 msgid "How many frames are blended for motion blur. More is smoother and slower."
 msgstr "Сколько кадров смешивается для размытия движения. Больше — плавнее и медленнее."
+
+msgid "Gaps {} / {} · Float {} · Rounding {} px"
+msgstr "Отступы {} / {} · Плав. {} · Скругление {} px"
+
+msgid "Opacity {} / {}% · Border {} px"
+msgstr "Непрозрачность {} / {}% · Рамка {} px"
+
+msgid "Blur {} · Shadows {} · Glow {} · Animations {}"
+msgstr "Размытие: {} · Тени: {} · Свечение: {} · Анимации: {}"
+
+msgid "Borders · shadow · glow"
+msgstr "Рамки · тень · свечение"

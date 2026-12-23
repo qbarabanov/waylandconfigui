@@ -90,7 +90,7 @@ component StoreDetail inherits Rectangle {
             Text { text: root.card.name; color: Palette.label; font-size: 26px; font-weight: 700; vertical-alignment: center; }
             Text { text: @tr("" => "by {}", root.card.author); color: Palette.secondary; font-size: 14px; vertical-alignment: center; }
         }
-        MiniDesktop { height: 280px; look: root.card.look; scale: 1; }
+        MiniDesktop { height: 280px; look: root.card.look; scale: 1; detailed: true; }
         if root.card.description != "" : Text {
             text: root.card.description;
             color: Palette.label;
