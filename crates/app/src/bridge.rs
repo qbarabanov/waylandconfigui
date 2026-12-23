@@ -4,7 +4,10 @@
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
-use settings_core::{save_prefs, save_settings, Backend, Layout, Prefs, Rgb, Settings};
+use settings_core::{
+    save_prefs, save_settings, Backend, InputSettings, Layout, Prefs, Rgb, Settings,
+    ACCEL_PROFILES, SCROLL_METHODS, TAP_BUTTON_MAPS,
+};
 use slint::{ComponentHandle, Model, SharedString};
 
 use crate::{store, AppState, MainWindow, Palette};
@@ -68,6 +71,66 @@ pub fn push(ui: &MainWindow, s: &Settings) {
     st.set_vfr(s.vfr);
     st.set_no_logo(s.disable_hyprland_logo);
     st.set_no_splash(s.disable_splash_rendering);
+
+    let input = &s.input;
+    st.set_input_kb_model(input.kb_model.as_str().into());
+    st.set_input_kb_layout(input.kb_layout.as_str().into());
+    st.set_input_kb_variant(input.kb_variant.as_str().into());
+    st.set_input_kb_options(input.kb_options.as_str().into());
+    st.set_input_kb_rules(input.kb_rules.as_str().into());
+    st.set_input_kb_file(input.kb_file.as_str().into());
+    st.set_input_numlock_by_default(input.numlock_by_default);
+    st.set_input_resolve_binds_by_sym(input.resolve_binds_by_sym);
+    st.set_input_repeat_rate(input.repeat_rate as f32);
+    st.set_input_repeat_delay(input.repeat_delay as f32);
+    st.set_input_sensitivity(input.sensitivity as f32);
+    st.set_input_accel_profile(choice_index(&input.accel_profile, ACCEL_PROFILES));
+    st.set_input_force_no_accel(input.force_no_accel);
+    st.set_input_rotation(input.rotation as f32);
+    st.set_input_left_handed(input.left_handed);
+    st.set_input_scroll_points(input.scroll_points.as_str().into());
+    st.set_input_scroll_method(choice_index(&input.scroll_method, SCROLL_METHODS));
+    st.set_input_scroll_button(input.scroll_button as f32);
+    st.set_input_scroll_button_lock(input.scroll_button_lock);
+    st.set_input_scroll_factor(input.scroll_factor as f32);
+    st.set_input_natural_scroll(input.natural_scroll);
+    st.set_input_follow_mouse(input.follow_mouse as i32);
+    st.set_input_follow_mouse_threshold(input.follow_mouse_threshold as f32);
+    st.set_input_swallow_focus_click(input.swallow_focus_click);
+    st.set_input_focus_on_close(input.focus_on_close as i32);
+    st.set_input_mouse_refocus(input.mouse_refocus);
+    st.set_input_float_switch_override_focus(input.float_switch_override_focus as i32);
+    st.set_input_special_fallthrough(input.special_fallthrough);
+    st.set_input_off_window_axis_events(input.off_window_axis_events as i32);
+    st.set_input_emulate_discrete_scroll(input.emulate_discrete_scroll as i32);
+    st.set_input_follow_mouse_shrink(input.follow_mouse_shrink as f32);
+    st.set_input_touchpad_disable_while_typing(input.touchpad_disable_while_typing);
+    st.set_input_touchpad_natural_scroll(input.touchpad_natural_scroll);
+    st.set_input_touchpad_scroll_factor(input.touchpad_scroll_factor as f32);
+    st.set_input_touchpad_middle_button_emulation(input.touchpad_middle_button_emulation);
+    st.set_input_touchpad_tap_button_map(choice_index(
+        &input.touchpad_tap_button_map,
+        TAP_BUTTON_MAPS,
+    ));
+    st.set_input_touchpad_clickfinger_behavior(input.touchpad_clickfinger_behavior);
+    st.set_input_touchpad_tap_to_click(input.touchpad_tap_to_click);
+    st.set_input_touchpad_drag_lock(input.touchpad_drag_lock as i32);
+    st.set_input_touchpad_tap_and_drag(input.touchpad_tap_and_drag);
+    st.set_input_touchpad_flip_x(input.touchpad_flip_x);
+    st.set_input_touchpad_flip_y(input.touchpad_flip_y);
+    st.set_input_touchpad_drag_3fg(input.touchpad_drag_3fg as i32);
+    st.set_input_touchdevice_transform(input.touchdevice_transform as i32);
+    st.set_input_touchdevice_output(input.touchdevice_output.as_str().into());
+    st.set_input_touchdevice_enabled(input.touchdevice_enabled);
+    st.set_input_virtualkeyboard_share_states(input.virtualkeyboard_share_states as i32);
+    st.set_input_virtualkeyboard_release_pressed_on_close(
+        input.virtualkeyboard_release_pressed_on_close,
+    );
+    st.set_input_tablet_enabled(input.tablet_enabled);
+    st.set_input_tablet_transform(input.tablet_transform as i32);
+    st.set_input_tablet_output(input.tablet_output.as_str().into());
+    st.set_input_tablet_left_handed(input.tablet_left_handed);
+    st.set_input_tablet_relative_input(input.tablet_relative_input);
 }
 
 /// Slider value to a non-negative whole number.
@@ -75,9 +138,37 @@ fn whole(v: f32) -> u32 {
     v.round().max(0.0) as u32
 }
 
+/// Slider value to a signed whole number (sensitivity can be negative).
+fn signed(v: f32) -> i32 {
+    v.round() as i32
+}
+
+/// Choice or enum index to a non-negative whole number.
+fn nonnegative(v: i32) -> u32 {
+    v.max(0) as u32
+}
+
 /// Slider value to a colour channel 0-255.
 fn channel(v: f32) -> u8 {
     v.round().clamp(0.0, 255.0) as u8
+}
+
+/// Index of a choice string for the UI; unknown values select the first option.
+fn choice_index(value: &str, choices: &[&str]) -> i32 {
+    choices
+        .iter()
+        .position(|choice| *choice == value)
+        .map_or(0, |i| i as i32)
+}
+
+/// Choice string for a UI index; out-of-range indices fall back to automatic.
+fn choice_value(index: i32, choices: &[&str]) -> String {
+    usize::try_from(index)
+        .ok()
+        .and_then(|i| choices.get(i))
+        .copied()
+        .unwrap_or("")
+        .to_owned()
 }
 
 /// Reads settings back from the window.
@@ -152,6 +243,65 @@ pub fn pull(ui: &MainWindow) -> Settings {
         } else {
             Layout::Dwindle
         },
+        input: InputSettings {
+            kb_model: st.get_input_kb_model().to_string(),
+            kb_layout: st.get_input_kb_layout().to_string(),
+            kb_variant: st.get_input_kb_variant().to_string(),
+            kb_options: st.get_input_kb_options().to_string(),
+            kb_rules: st.get_input_kb_rules().to_string(),
+            kb_file: st.get_input_kb_file().to_string(),
+            numlock_by_default: st.get_input_numlock_by_default(),
+            resolve_binds_by_sym: st.get_input_resolve_binds_by_sym(),
+            repeat_rate: whole(st.get_input_repeat_rate()),
+            repeat_delay: whole(st.get_input_repeat_delay()),
+            sensitivity: signed(st.get_input_sensitivity()),
+            accel_profile: choice_value(st.get_input_accel_profile(), ACCEL_PROFILES),
+            force_no_accel: st.get_input_force_no_accel(),
+            rotation: whole(st.get_input_rotation()),
+            left_handed: st.get_input_left_handed(),
+            scroll_points: st.get_input_scroll_points().to_string(),
+            scroll_method: choice_value(st.get_input_scroll_method(), SCROLL_METHODS),
+            scroll_button: whole(st.get_input_scroll_button()),
+            scroll_button_lock: st.get_input_scroll_button_lock(),
+            scroll_factor: whole(st.get_input_scroll_factor()),
+            natural_scroll: st.get_input_natural_scroll(),
+            follow_mouse: nonnegative(st.get_input_follow_mouse()),
+            follow_mouse_threshold: whole(st.get_input_follow_mouse_threshold()),
+            swallow_focus_click: st.get_input_swallow_focus_click(),
+            focus_on_close: nonnegative(st.get_input_focus_on_close()),
+            mouse_refocus: st.get_input_mouse_refocus(),
+            float_switch_override_focus: nonnegative(st.get_input_float_switch_override_focus()),
+            special_fallthrough: st.get_input_special_fallthrough(),
+            off_window_axis_events: nonnegative(st.get_input_off_window_axis_events()),
+            emulate_discrete_scroll: nonnegative(st.get_input_emulate_discrete_scroll()),
+            follow_mouse_shrink: whole(st.get_input_follow_mouse_shrink()),
+            touchpad_disable_while_typing: st.get_input_touchpad_disable_while_typing(),
+            touchpad_natural_scroll: st.get_input_touchpad_natural_scroll(),
+            touchpad_scroll_factor: whole(st.get_input_touchpad_scroll_factor()),
+            touchpad_middle_button_emulation: st.get_input_touchpad_middle_button_emulation(),
+            touchpad_tap_button_map: choice_value(
+                st.get_input_touchpad_tap_button_map(),
+                TAP_BUTTON_MAPS,
+            ),
+            touchpad_clickfinger_behavior: st.get_input_touchpad_clickfinger_behavior(),
+            touchpad_tap_to_click: st.get_input_touchpad_tap_to_click(),
+            touchpad_drag_lock: nonnegative(st.get_input_touchpad_drag_lock()),
+            touchpad_tap_and_drag: st.get_input_touchpad_tap_and_drag(),
+            touchpad_flip_x: st.get_input_touchpad_flip_x(),
+            touchpad_flip_y: st.get_input_touchpad_flip_y(),
+            touchpad_drag_3fg: nonnegative(st.get_input_touchpad_drag_3fg()),
+            touchdevice_transform: nonnegative(st.get_input_touchdevice_transform()),
+            touchdevice_output: st.get_input_touchdevice_output().to_string(),
+            touchdevice_enabled: st.get_input_touchdevice_enabled(),
+            virtualkeyboard_share_states: nonnegative(st.get_input_virtualkeyboard_share_states()),
+            virtualkeyboard_release_pressed_on_close: st
+                .get_input_virtualkeyboard_release_pressed_on_close(),
+            tablet_enabled: st.get_input_tablet_enabled(),
+            tablet_transform: nonnegative(st.get_input_tablet_transform()),
+            tablet_output: st.get_input_tablet_output().to_string(),
+            tablet_left_handed: st.get_input_tablet_left_handed(),
+            tablet_relative_input: st.get_input_tablet_relative_input(),
+        },
     }
     .clamped()
 }
@@ -162,7 +312,6 @@ pub struct Paths {
     pub prefs: PathBuf,
 }
 
-/// Connects every callback of the window.
 /// Connects every callback of the window (Apply, Revert, theme, language, store).
 ///
 /// Slow work (talking to the compositor, downloading) runs on worker threads and
@@ -358,4 +507,55 @@ pub fn set_theme(ui: &MainWindow, dark: bool) {
     palette.set_dark(dark);
     // Start fully in the saved theme, without a fade from light on launch.
     palette.set_t(if dark { 1.0 } else { 0.0 });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn choice_indices_match_hyprland_strings() {
+        assert_eq!(choice_index("", ACCEL_PROFILES), 0);
+        assert_eq!(choice_index("flat", ACCEL_PROFILES), 2);
+        assert_eq!(choice_index("custom", ACCEL_PROFILES), 3);
+        assert_eq!(choice_index("unknown", ACCEL_PROFILES), 0);
+        assert_eq!(choice_index("no_scroll", SCROLL_METHODS), 4);
+        assert_eq!(choice_index("on_button_down", SCROLL_METHODS), 3);
+        assert_eq!(choice_index("lmr", TAP_BUTTON_MAPS), 2);
+        assert_eq!(choice_index("lrm", TAP_BUTTON_MAPS), 1);
+
+        assert_eq!(choice_value(0, ACCEL_PROFILES), "");
+        assert_eq!(choice_value(1, ACCEL_PROFILES), "adaptive");
+        assert_eq!(choice_value(2, SCROLL_METHODS), "edge");
+        assert_eq!(choice_value(2, TAP_BUTTON_MAPS), "lmr");
+        // Out-of-range indices fall back to automatic instead of panicking.
+        assert_eq!(choice_value(-1, SCROLL_METHODS), "");
+        assert_eq!(choice_value(99, TAP_BUTTON_MAPS), "");
+    }
+
+    #[test]
+    fn choices_round_trip_every_option() {
+        for options in [ACCEL_PROFILES, SCROLL_METHODS, TAP_BUTTON_MAPS] {
+            for (i, option) in options.iter().enumerate() {
+                let value = choice_value(i as i32, options);
+                assert_eq!(value, *option);
+                assert_eq!(choice_index(&value, options), i as i32);
+            }
+        }
+    }
+
+    #[test]
+    fn signed_values_keep_sensitivity_negative() {
+        assert_eq!(signed(-35.0), -35);
+        assert_eq!(signed(-0.6), -1);
+        assert_eq!(signed(0.0), 0);
+        assert_eq!(signed(42.4), 42);
+    }
+
+    #[test]
+    fn choice_values_never_go_negative() {
+        assert_eq!(nonnegative(-3), 0);
+        assert_eq!(nonnegative(0), 0);
+        assert_eq!(nonnegative(3), 3);
+    }
 }
