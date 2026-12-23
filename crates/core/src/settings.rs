@@ -129,7 +129,7 @@ pub struct Settings {
     pub shadow_power: u32,
     /// Crisp shadow edges instead of a soft falloff.
     pub shadow_sharp: bool,
-    /// Shadow size scale, percent (10-200).
+    /// Shadow size scale, percent (1-200).
     pub shadow_scale: u32,
     /// Draw an inner glow around windows.
     pub glow: bool,
@@ -169,7 +169,7 @@ impl Settings {
     pub const MAX_GLOW_RANGE: u32 = 100;
     pub const MAX_DIM_SPECIAL: u32 = 100;
     pub const MAX_BLUR_VIBRANCY: u32 = 100;
-    pub const MIN_SHADOW_SCALE: u32 = 10;
+    pub const MIN_SHADOW_SCALE: u32 = 1;
     pub const MAX_SHADOW_SCALE: u32 = 200;
     pub const MAX_MOTION_BLUR_SAMPLES: u32 = 64;
     pub const MAX_BLUR_SIZE: u32 = 100;
@@ -218,7 +218,7 @@ impl Default for Settings {
         Self {
             gaps_in: 5,
             gaps_out: 20,
-            border_size: 2,
+            border_size: 1,
             rounding: 0,
             active_border: Rgb::new(0xff, 0xff, 0xff),
             inactive_border: Rgb::new(0x44, 0x44, 0x44),
@@ -353,13 +353,24 @@ mod tests {
         assert_eq!(c.motion_blur_samples, 1);
 
         let low = Settings {
-            shadow_scale: 1,
+            shadow_scale: 0,
             rounding_power: 99,
             ..Settings::default()
         }
         .clamped();
+        assert_eq!(Settings::MIN_SHADOW_SCALE, 1);
         assert_eq!(low.shadow_scale, Settings::MIN_SHADOW_SCALE);
         assert_eq!(low.rounding_power, Settings::MAX_ROUNDING_POWER);
+    }
+
+    #[test]
+    fn defaults_match_hyprland_057() {
+        let d = Settings::default();
+        assert_eq!(d.border_size, 1);
+        assert_eq!(d.gaps_in, 5);
+        assert_eq!(d.gaps_out, 20);
+        assert_eq!(d.rounding_power, 2);
+        assert_eq!(d.shadow_scale, 100);
     }
 
     #[test]

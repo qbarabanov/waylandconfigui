@@ -163,7 +163,7 @@ export component AppearancePage inherits VerticalLayout {
             SliderRow { label: @tr("" => "Shadow range"); help: @tr("" => "How far the shadow spreads, in pixels."); maximum: 100; value <=> AppState.shadow-range; }
             SliderRow { label: @tr("" => "Shadow sharpness"); help: @tr("" => "How quickly the shadow fades: 1 is soft, 4 falls off sharply."); minimum: 1; maximum: 4; unit: ""; value <=> AppState.shadow-power; }
             SwitchRow { label: @tr("" => "Sharp shadow"); help: @tr("" => "Draws hard shadow edges instead of a soft falloff."); checked <=> AppState.shadow-sharp; }
-            SliderRow { label: @tr("" => "Shadow scale"); help: @tr("" => "Scales the shadow around the window. 100% keeps the normal size."); minimum: 10; maximum: 200; unit: "%"; value <=> AppState.shadow-scale; }
+            SliderRow { label: @tr("" => "Shadow scale"); help: @tr("" => "Scales the shadow around the window. 100% keeps the normal size."); minimum: 1; maximum: 200; unit: "%"; value <=> AppState.shadow-scale; }
             SwitchRow { label: @tr("" => "Glow"); help: @tr("" => "Draws a soft inner glow just inside the window border."); checked <=> AppState.glow; }
             SliderRow { label: @tr("" => "Glow range"); help: @tr("" => "How far the inner glow reaches, in pixels."); maximum: 100; value <=> AppState.glow-range; }
             SliderRow { label: @tr("" => "Glow sharpness"); help: @tr("" => "Falloff sharpness of the glow: 1 is soft, 4 is sharp."); minimum: 1; maximum: 4; last: true; unit: ""; value <=> AppState.glow-power; }
