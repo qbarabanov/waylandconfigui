@@ -27,7 +27,7 @@ Rules that keep the project scalable:
 3. `crates/hyprland/src/lib.rs`: read it with `hyprctl -j getoption <name>` in `read_current`.
 4. `crates/app/ui/theme.slint`: property in `AppState`.
 5. `crates/app/src/bridge.rs`: one line in `push` and one in `pull`.
-6. `crates/app/ui/appearance.slint`: a `SliderRow`/`SwitchRow` with a `help:` text.
+6. `crates/app/ui/appearance.slint` or `crates/app/ui/input.slint`: the matching `SliderRow`/`SwitchRow`/`ChoiceRow`/`TextFieldRow` with a `help:` text.
 7. `crates/app/lang/ru/LC_MESSAGES/waylandconfigui.po`: Russian text for every new string.
 
 ## Checklist: adding a compositor (for example niri)
