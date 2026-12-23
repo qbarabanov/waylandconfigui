@@ -9,13 +9,122 @@ mod ipc;
 mod lua;
 mod parse;
 
+use std::collections::HashMap;
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::Mutex;
 
 use settings_core::{config_dir, Backend, Feature, InputSettings, Layout, Result, Settings};
 
 pub use ipc::{DryRun, Hyprctl, Runner};
 
 pub const REQUIRE_LINE: &str = r#"require("hypr.waylandconfigui")"#;
+
+/// Every option `read_current` asks `hyprctl` for. Reading them in parallel is
+/// much faster than starting about a hundred processes one after another.
+const READ_OPTIONS: &[&str] = &[
+    "general:gaps_in",
+    "general:gaps_out",
+    "general:border_size",
+    "decoration:rounding",
+    "general:col.active_border",
+    "general:col.inactive_border",
+    "decoration:active_opacity",
+    "decoration:inactive_opacity",
+    "decoration:dim_inactive",
+    "decoration:dim_strength",
+    "decoration:blur:enabled",
+    "decoration:shadow:enabled",
+    "animations:enabled",
+    "general:resize_on_border",
+    "general:layout",
+    "general:gaps_workspaces",
+    "general:float_gaps",
+    "general:extend_border_grab_area",
+    "general:hover_icon_on_border",
+    "general:allow_tearing",
+    "decoration:rounding_power",
+    "decoration:fullscreen_opacity",
+    "decoration:dim_around",
+    "decoration:dim_modal",
+    "decoration:dim_special",
+    "decoration:blur:size",
+    "decoration:blur:passes",
+    "decoration:blur:xray",
+    "decoration:blur:vibrancy",
+    "decoration:blur:popups",
+    "decoration:blur:special",
+    "decoration:blur:ignore_opacity",
+    "decoration:blur:new_optimizations",
+    "decoration:shadow:color",
+    "decoration:shadow:range",
+    "decoration:shadow:render_power",
+    "decoration:shadow:sharp",
+    "decoration:shadow:scale",
+    "decoration:glow:enabled",
+    "decoration:glow:range",
+    "decoration:glow:render_power",
+    "decoration:glow:color",
+    "decoration:motion_blur:enabled",
+    "decoration:motion_blur:samples",
+    "animations:workspace_wraparound",
+    "debug:vfr",
+    "misc:disable_hyprland_logo",
+    "misc:disable_splash_rendering",
+    "input:kb_model",
+    "input:kb_layout",
+    "input:kb_variant",
+    "input:kb_options",
+    "input:kb_rules",
+    "input:kb_file",
+    "input:numlock_by_default",
+    "input:resolve_binds_by_sym",
+    "input:repeat_rate",
+    "input:repeat_delay",
+    "input:sensitivity",
+    "input:accel_profile",
+    "input:force_no_accel",
+    "input:rotation",
+    "input:left_handed",
+    "input:scroll_points",
+    "input:scroll_method",
+    "input:scroll_button",
+    "input:scroll_button_lock",
+    "input:scroll_factor",
+    "input:natural_scroll",
+    "input:follow_mouse",
+    "input:follow_mouse_threshold",
+    "input:swallow_focus_click",
+    "input:focus_on_close",
+    "input:mouse_refocus",
+    "input:float_switch_override_focus",
+    "input:special_fallthrough",
+    "input:off_window_axis_events",
+    "input:emulate_discrete_scroll",
+    "input:follow_mouse_shrink",
+    "input:touchpad:disable_while_typing",
+    "input:touchpad:natural_scroll",
+    "input:touchpad:scroll_factor",
+    "input:touchpad:middle_button_emulation",
+    "input:touchpad:tap_button_map",
+    "input:touchpad:clickfinger_behavior",
+    "input:touchpad:tap-to-click",
+    "input:touchpad:drag_lock",
+    "input:touchpad:tap-and-drag",
+    "input:touchpad:flip_x",
+    "input:touchpad:flip_y",
+    "input:touchpad:drag_3fg",
+    "input:touchdevice:transform",
+    "input:touchdevice:output",
+    "input:touchdevice:enabled",
+    "input:virtualkeyboard:share_states",
+    "input:virtualkeyboard:release_pressed_on_close",
+    "input:tablet:enabled",
+    "input:tablet:transform",
+    "input:tablet:output",
+    "input:tablet:left_handed",
+    "input:tablet:relative_input",
+];
 
 /// True when this process runs inside a Hyprland session.
 pub fn detect() -> bool {
@@ -61,6 +170,28 @@ impl<R: Runner> HyprlandBackend<R> {
     fn option(&self, name: &str) -> Option<String> {
         self.runner.run(&["-j", "getoption", name]).ok()
     }
+
+    /// Reads all requested options concurrently, keeping each reply that arrived.
+    fn options(&self, names: &[&'static str]) -> HashMap<&'static str, String> {
+        let workers = std::thread::available_parallelism().map_or(4, |n| n.get().min(8));
+        let next = AtomicUsize::new(0);
+        let replies = Mutex::new(HashMap::with_capacity(names.len()));
+        std::thread::scope(|scope| {
+            for _ in 0..workers {
+                scope.spawn(|| loop {
+                    let index = next.fetch_add(1, Ordering::Relaxed);
+                    let Some(name) = names.get(index) else { break };
+                    if let Some(reply) = self.option(name) {
+                        replies
+                            .lock()
+                            .unwrap_or_else(|e| e.into_inner())
+                            .insert(*name, reply);
+                    }
+                });
+            }
+        });
+        replies.into_inner().unwrap_or_else(|e| e.into_inner())
+    }
 }
 
 impl<R: Runner> Backend for HyprlandBackend<R> {
@@ -76,7 +207,8 @@ impl<R: Runner> Backend for HyprlandBackend<R> {
         // Fails (instead of returning defaults) when hyprctl itself is unavailable.
         self.runner.run(&["version"])?;
         let d = Settings::default();
-        let opt = |name: &str| self.option(name);
+        let replies = self.options(READ_OPTIONS);
+        let opt = |name: &str| replies.get(name).cloned().or_else(|| self.option(name));
         let int = |name: &str, fallback: u32| {
             opt(name)
                 .and_then(|j| parse::int_option(&j))
