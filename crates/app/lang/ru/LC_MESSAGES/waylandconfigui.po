@@ -228,12 +228,6 @@ msgstr "Курсор изменения"
 msgid "Shows a resize cursor when the pointer is over the border. Works only with Resize on border."
 msgstr "Показывает курсор изменения размера над рамкой. Работает только вместе с «Тянуть за рамку»."
 
-msgid "No floating border"
-msgstr "Плавающие без рамки"
-
-msgid "Does not draw borders around floating windows."
-msgstr "Не рисовать рамки вокруг плавающих окон."
-
 msgid "BORDER BEHAVIOUR"
 msgstr "ПОВЕДЕНИЕ РАМОК"
 

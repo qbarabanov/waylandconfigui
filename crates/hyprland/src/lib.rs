@@ -122,7 +122,6 @@ impl<R: Runner> Backend for HyprlandBackend<R> {
                 d.extend_border_grab_area,
             ),
             hover_icon_on_border: flag("general:hover_icon_on_border", d.hover_icon_on_border),
-            no_border_on_floating: flag("general:no_border_on_floating", d.no_border_on_floating),
             allow_tearing: flag("general:allow_tearing", d.allow_tearing),
             fullscreen_opacity: pct("decoration:fullscreen_opacity", d.fullscreen_opacity),
             dim_around: pct("decoration:dim_around", d.dim_around),
@@ -131,7 +130,7 @@ impl<R: Runner> Backend for HyprlandBackend<R> {
             blur_xray: flag("decoration:blur:xray", d.blur_xray),
             shadow_range: int("decoration:shadow:range", d.shadow_range),
             shadow_power: int("decoration:shadow:render_power", d.shadow_power),
-            vfr: flag("misc:vfr", d.vfr),
+            vfr: flag("debug:vfr", d.vfr),
             disable_hyprland_logo: flag("misc:disable_hyprland_logo", d.disable_hyprland_logo),
             disable_splash_rendering: flag(
                 "misc:disable_splash_rendering",

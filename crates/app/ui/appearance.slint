@@ -57,9 +57,9 @@ export component AppearancePage inherits VerticalLayout {
         Card {
             SliderRow { label: @tr("" => "Inner gaps"); help: @tr("" => "Space between neighbouring windows, in pixels."); maximum: 40; value <=> AppState.gaps-in; }
             SliderRow { label: @tr("" => "Outer gaps"); help: @tr("" => "Space between the windows and the screen edge."); maximum: 60; value <=> AppState.gaps-out; }
-            SliderRow { label: @tr("" => "Workspace gaps"); help: @tr("" => "Extra gap between workspaces. It is added to the outer gaps."); maximum: 60; value <=> AppState.gaps-workspaces; }
-            SliderRow { label: @tr("" => "Border size"); help: @tr("" => "Thickness of the window border. 0 removes borders."); maximum: 10; value <=> AppState.border-size; }
-            SliderRow { label: @tr("" => "Rounding"); help: @tr("" => "How round the window corners are, in pixels."); maximum: 30; value <=> AppState.rounding; }
+            SliderRow { label: @tr("" => "Workspace gaps"); help: @tr("" => "Extra gap between workspaces. It is added to the outer gaps."); maximum: 100; value <=> AppState.gaps-workspaces; }
+            SliderRow { label: @tr("" => "Border size"); help: @tr("" => "Thickness of the window border. 0 removes borders."); maximum: 20; value <=> AppState.border-size; }
+            SliderRow { label: @tr("" => "Rounding"); help: @tr("" => "How round the window corners are, in pixels."); maximum: 100; value <=> AppState.rounding; }
             Row {
                 label: @tr("" => "Layout");
                 help: @tr("" => "Dwindle splits the screen like a tree: every new window halves the focused one. Master keeps one big window and a stack of the others.");
@@ -74,9 +74,8 @@ export component AppearancePage inherits VerticalLayout {
         SectionLabel { text: @tr("" => "BORDER BEHAVIOUR"); }
         Card {
             SwitchRow { label: @tr("" => "Resize on border"); help: @tr("" => "Lets you resize windows by dragging their border with the mouse."); checked <=> AppState.resize-on-border; }
-            SliderRow { label: @tr("" => "Grab area"); help: @tr("" => "How many pixels outside the border still count for dragging. Works only with Resize on border."); maximum: 30; value <=> AppState.grab-area; }
-            SwitchRow { label: @tr("" => "Resize cursor"); help: @tr("" => "Shows a resize cursor when the pointer is over the border. Works only with Resize on border."); checked <=> AppState.hover-icon; }
-            SwitchRow { label: @tr("" => "No floating border"); help: @tr("" => "Does not draw borders around floating windows."); last: true; checked <=> AppState.no-border-floating; }
+            SliderRow { label: @tr("" => "Grab area"); help: @tr("" => "How many pixels outside the border still count for dragging. Works only with Resize on border."); maximum: 100; value <=> AppState.grab-area; }
+            SwitchRow { label: @tr("" => "Resize cursor"); help: @tr("" => "Shows a resize cursor when the pointer is over the border. Works only with Resize on border."); last: true; checked <=> AppState.hover-icon; }
         }
     }
 
@@ -111,11 +110,11 @@ export component AppearancePage inherits VerticalLayout {
         SectionLabel { text: @tr("" => "BLUR AND SHADOWS (TURN OFF FOR BEST PERFORMANCE)"); }
         Card {
             SwitchRow { label: @tr("" => "Blur"); help: @tr("" => "Blurs what is behind transparent windows. Costs graphics performance."); checked <=> AppState.blur; }
-            SliderRow { label: @tr("" => "Blur size"); help: @tr("" => "Blur radius. Larger is softer and slower."); minimum: 1; maximum: 20; value <=> AppState.blur-size; }
-            SliderRow { label: @tr("" => "Blur passes"); help: @tr("" => "How many times the blur is repeated. More passes look smoother and cost more."); minimum: 1; maximum: 8; unit: ""; value <=> AppState.blur-passes; }
+            SliderRow { label: @tr("" => "Blur size"); help: @tr("" => "Blur radius. Larger is softer and slower."); maximum: 100; value <=> AppState.blur-size; }
+            SliderRow { label: @tr("" => "Blur passes"); help: @tr("" => "How many times the blur is repeated. More passes look smoother and cost more."); maximum: 10; unit: ""; value <=> AppState.blur-passes; }
             SwitchRow { label: @tr("" => "Blur X-ray"); help: @tr("" => "Floating windows ignore the tiled windows behind them when blurring. Cheaper."); checked <=> AppState.blur-xray; }
             SwitchRow { label: @tr("" => "Shadows"); help: @tr("" => "Draws a soft shadow under windows."); checked <=> AppState.shadow; }
-            SliderRow { label: @tr("" => "Shadow range"); help: @tr("" => "How far the shadow spreads, in pixels."); maximum: 60; value <=> AppState.shadow-range; }
+            SliderRow { label: @tr("" => "Shadow range"); help: @tr("" => "How far the shadow spreads, in pixels."); maximum: 100; value <=> AppState.shadow-range; }
             SliderRow { label: @tr("" => "Shadow sharpness"); help: @tr("" => "How quickly the shadow fades: 1 is soft, 4 falls off sharply."); minimum: 1; maximum: 4; last: true; unit: ""; value <=> AppState.shadow-power; }
         }
     }

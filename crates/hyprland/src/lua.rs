@@ -39,10 +39,6 @@ pub fn render(s: &Settings) -> String {
         2,
         format!("hover_icon_on_border = {},", s.hover_icon_on_border),
     );
-    line(
-        2,
-        format!("no_border_on_floating = {},", s.no_border_on_floating),
-    );
     line(2, format!("allow_tearing = {},", s.allow_tearing));
     line(2, format!("layout = \"{}\",", s.layout.as_str()));
     line(2, "col = {".into());
@@ -89,8 +85,10 @@ pub fn render(s: &Settings) -> String {
     line(2, "},".into());
     line(1, "},".into());
     line(1, format!("animations = {{ enabled = {} }},", s.animations));
-    line(1, "misc = {".into());
+    line(1, "debug = {".into());
     line(2, format!("vfr = {},", s.vfr));
+    line(1, "},".into());
+    line(1, "misc = {".into());
     line(
         2,
         format!("disable_hyprland_logo = {},", s.disable_hyprland_logo),
@@ -140,7 +138,6 @@ hl.config({
         resize_on_border = true,
         extend_border_grab_area = 15,
         hover_icon_on_border = true,
-        no_border_on_floating = false,
         allow_tearing = false,
         layout = \"master\",
         col = {
@@ -169,8 +166,10 @@ hl.config({
         },
     },
     animations = { enabled = true },
-    misc = {
+    debug = {
         vfr = true,
+    },
+    misc = {
         disable_hyprland_logo = false,
         disable_splash_rendering = false,
     },
