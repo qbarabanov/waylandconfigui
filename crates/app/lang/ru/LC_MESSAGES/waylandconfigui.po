@@ -180,6 +180,33 @@ msgstr "{} · не подключено"
 msgid "Revert"
 msgstr "Отменить"
 
+msgid "Session"
+msgstr "Сессия"
+
+msgid "Running: {}"
+msgstr "Запущен: {}"
+
+msgid "Installed: {}"
+msgstr "Установлены: {}"
+
+msgid "Working on: {}"
+msgstr "В работе: {}"
+
+msgid "not detected"
+msgstr "не обнаружен"
+
+msgid "none"
+msgstr "нет"
+
+msgid "This session is not supported yet"
+msgstr "Эта сессия пока не поддерживается"
+
+msgid "WaylandConfiGui detected {}. This build only manages Hyprland, so its settings are hidden to avoid changing the wrong compositor."
+msgstr "WaylandConfiGui обнаружил {}. Эта сборка умеет настраивать только Hyprland, поэтому её параметры скрыты, чтобы не менять другой композитор."
+
+msgid "Start Hyprland and reopen the app to edit its appearance."
+msgstr "Запустите Hyprland и откройте приложение снова, чтобы настроить его внешний вид."
+
 msgid "Apply"
 msgstr "Применить"
 

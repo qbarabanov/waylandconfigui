@@ -11,6 +11,7 @@
 
 mod bridge;
 mod store;
+mod wm;
 
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
@@ -47,7 +48,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         return Ok(());
     }
 
-    let backend: Arc<dyn Backend> = if args.iter().any(|a| a == "--dry-run") {
+    let dry_run = args.iter().any(|a| a == "--dry-run");
+    let backend: Arc<dyn Backend> = if dry_run {
         Arc::new(HyprlandBackend::with_runner(
             DryRun,
             app_dir().join("dry-run"),
@@ -55,6 +57,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     } else {
         Arc::new(HyprlandBackend::new())
     };
+    // Which compositor the session runs and which are installed; `--dry-run`
+    // never touches a compositor, so the settings stay available there.
+    let detected = wm::Detected::probe();
+    let wm_supported = dry_run || detected.supports_target(backend.name());
     let paths = bridge::Paths {
         settings: app_dir().join("settings.toml"),
         prefs: app_dir().join("prefs.toml"),
@@ -93,6 +99,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         st.set_compositor(backend.name().into());
         st.set_connect_hint(backend.connect_hint().into());
         st.set_connected(backend.is_connected());
+        st.set_running_wm(detected.running.unwrap_or("").into());
+        st.set_installed_wms(detected.installed_list().into());
+        st.set_wm_supported(wm_supported);
         if let Some(note) = note {
             st.set_status(note.into());
             st.set_status_error(true);

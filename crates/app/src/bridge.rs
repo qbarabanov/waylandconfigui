@@ -303,7 +303,7 @@ pub fn wire(
         move || {
             let Some(ui) = weak.upgrade() else { return };
             let st = ui.global::<AppState>();
-            if st.get_busy() {
+            if st.get_busy() || !st.get_wm_supported() {
                 return;
             }
             let wanted = pull(&ui);
