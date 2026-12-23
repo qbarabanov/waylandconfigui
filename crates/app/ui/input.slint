@@ -1,0 +1,378 @@
+// The Input page: Hyprland keyboard, pointer, touchpad and device settings.
+// Sub-tabs group related options; every control writes AppState and marks the
+// page dirty, and nothing reaches Hyprland until the user presses Apply.
+import { Palette, AppState } from "theme.slint";
+import { TabBar, Card, SectionLabel, SliderRow, SwitchRow, ChoiceRow, TextFieldRow, ConnectNotice } from "widgets.slint";
+
+export component InputPage inherits VerticalLayout {
+    spacing: 20px;
+    alignment: start;
+
+    if !AppState.connected : ConnectNotice { }
+
+    TabBar {
+        items: [@tr("" => "Keyboard"), @tr("" => "Mouse"), @tr("" => "Touchpad"), @tr("" => "Devices")];
+        current <=> AppState.input-tab;
+    }
+
+    // --- Keyboard ---
+    if AppState.input-tab == 0 : VerticalLayout {
+        spacing: 8px;
+        SectionLabel { text: @tr("" => "KEYBOARD"); }
+        Card {
+            TextFieldRow {
+                label: @tr("" => "Model");
+                help: @tr("" => "Keyboard model name passed to XKB, for example pc105. Empty uses the default.");
+                placeholder: "pc105";
+                value <=> AppState.input-kb-model;
+            }
+            TextFieldRow {
+                label: @tr("" => "Layout");
+                help: @tr("" => "XKB layout codes, for example us,ru. Multiple layouts are separated by commas.");
+                placeholder: "us";
+                value <=> AppState.input-kb-layout;
+            }
+            TextFieldRow {
+                label: @tr("" => "Variant");
+                help: @tr("" => "XKB variant of the layout, for example intl or dvorak. Empty uses the default variant.");
+                placeholder: "intl";
+                value <=> AppState.input-kb-variant;
+            }
+            TextFieldRow {
+                label: @tr("" => "Options");
+                help: @tr("" => "XKB options such as ctrl:nocaps or compose:ralt, separated by spaces.");
+                placeholder: "ctrl:nocaps";
+                value <=> AppState.input-kb-options;
+            }
+            TextFieldRow {
+                label: @tr("" => "Rules");
+                help: @tr("" => "XKB rules file name, usually evdev. Empty uses the default.");
+                placeholder: "evdev";
+                value <=> AppState.input-kb-rules;
+            }
+            TextFieldRow {
+                label: @tr("" => "Keymap file");
+                help: @tr("" => "Path to a custom XKB keymap file. When set, it replaces the layout fields.");
+                placeholder: "";
+                value <=> AppState.input-kb-file;
+            }
+            SwitchRow {
+                label: @tr("" => "Num Lock on by default");
+                help: @tr("" => "Turns Num Lock on when Hyprland starts.");
+                checked <=> AppState.input-numlock-by-default;
+            }
+            SwitchRow {
+                label: @tr("" => "Resolve binds by symbol");
+                help: @tr("" => "Matches keybindings by the symbol on the key, so they follow the active layout.");
+                checked <=> AppState.input-resolve-binds-by-sym;
+            }
+            SliderRow {
+                label: @tr("" => "Repeat rate");
+                help: @tr("" => "How many times per second a held key repeats.");
+                maximum: 200;
+                unit: "/s";
+                value <=> AppState.input-repeat-rate;
+            }
+            SliderRow {
+                label: @tr("" => "Repeat delay");
+                help: @tr("" => "How long a key must be held before it starts repeating, in milliseconds.");
+                maximum: 2000;
+                unit: " ms";
+                last: true;
+                value <=> AppState.input-repeat-delay;
+            }
+        }
+    }
+
+    // --- Mouse ---
+    if AppState.input-tab == 1 : VerticalLayout {
+        spacing: 8px;
+        SectionLabel { text: @tr("" => "POINTER"); }
+        Card {
+            SliderRow {
+                label: @tr("" => "Sensitivity");
+                help: @tr("" => "Pointer speed. 0.00 keeps the normal speed, negative is slower and positive is faster.");
+                minimum: -100;
+                maximum: 100;
+                unit: "";
+                hundredths: true;
+                value <=> AppState.input-sensitivity;
+            }
+            ChoiceRow {
+                label: @tr("" => "Acceleration profile");
+                help: @tr("" => "How pointer acceleration is calculated. Automatic uses Hyprland's default; Custom uses the scroll points curve below.");
+                items: [@tr("" => "Automatic"), @tr("" => "Adaptive"), @tr("" => "Flat"), @tr("" => "Custom")];
+                current <=> AppState.input-accel-profile;
+            }
+            SwitchRow {
+                label: @tr("" => "Force no acceleration");
+                help: @tr("" => "Disables pointer acceleration completely.");
+                checked <=> AppState.input-force-no-accel;
+            }
+            SliderRow {
+                label: @tr("" => "Rotation");
+                help: @tr("" => "Rotates the pointer input by whole degrees.");
+                maximum: 359;
+                unit: "°";
+                value <=> AppState.input-rotation;
+            }
+            SwitchRow {
+                label: @tr("" => "Left-handed");
+                help: @tr("" => "Swaps the left and right mouse buttons.");
+                checked <=> AppState.input-left-handed;
+            }
+            TextFieldRow {
+                label: @tr("" => "Scroll points");
+                help: @tr("" => "Custom scroll acceleration curve as pairs of values, for example 0 0 0.5 1 1 2. Used with the Custom acceleration profile.");
+                placeholder: "0 0 0.5 1 1 2";
+                value <=> AppState.input-scroll-points;
+            }
+            ChoiceRow {
+                label: @tr("" => "Scroll method");
+                help: @tr("" => "How scrolling is triggered. Automatic uses the default.");
+                items: [@tr("" => "Automatic"), @tr("" => "Two-finger"), @tr("" => "Edge"), @tr("" => "On button down"), @tr("" => "No scroll")];
+                current <=> AppState.input-scroll-method;
+            }
+            SliderRow {
+                label: @tr("" => "Scroll button");
+                help: @tr("" => "Mouse button number used for scrolling. 0 uses the default.");
+                maximum: 300;
+                unit: "";
+                value <=> AppState.input-scroll-button;
+            }
+            SwitchRow {
+                label: @tr("" => "Scroll button lock");
+                help: @tr("" => "Holds the scroll button pressed until pressed again.");
+                checked <=> AppState.input-scroll-button-lock;
+            }
+            SliderRow {
+                label: @tr("" => "Scroll factor");
+                help: @tr("" => "Mouse wheel scroll multiplier. 1.00 leaves scrolling unchanged.");
+                maximum: 10000;
+                unit: "×";
+                hundredths: true;
+                value <=> AppState.input-scroll-factor;
+            }
+            SwitchRow {
+                label: @tr("" => "Natural scroll");
+                help: @tr("" => "Reverses the scroll direction.");
+                last: true;
+                checked <=> AppState.input-natural-scroll;
+            }
+        }
+
+        SectionLabel { text: @tr("" => "FOCUS AND WINDOW SWITCHING"); }
+        Card {
+            ChoiceRow {
+                label: @tr("" => "Follow mouse");
+                help: @tr("" => "How window focus follows the pointer. Disabled turns it off; Follow focuses under the cursor; Detached reuses the last window; Separate leaves focus unchanged until clicked.");
+                items: [@tr("" => "Disabled"), @tr("" => "Follow"), @tr("" => "Detached"), @tr("" => "Separate")];
+                current <=> AppState.input-follow-mouse;
+            }
+            SliderRow {
+                label: @tr("" => "Focus threshold");
+                help: @tr("" => "How far the pointer must move before focus changes, in pixels.");
+                maximum: 10000;
+                unit: " px";
+                hundredths: true;
+                value <=> AppState.input-follow-mouse-threshold;
+            }
+            SwitchRow {
+                label: @tr("" => "Swallow focus click");
+                help: @tr("" => "Sends the click that focuses a window to it immediately.");
+                checked <=> AppState.input-swallow-focus-click;
+            }
+            ChoiceRow {
+                label: @tr("" => "Focus on close");
+                help: @tr("" => "Which window receives focus when the active one closes: the next one, the one under the cursor, or the most recently used.");
+                items: [@tr("" => "Next"), @tr("" => "Cursor"), @tr("" => "Recent")];
+                current <=> AppState.input-focus-on-close;
+            }
+            SwitchRow {
+                label: @tr("" => "Mouse refocus");
+                help: @tr("" => "Refocuses the window under the cursor when the pointer enters it.");
+                checked <=> AppState.input-mouse-refocus;
+            }
+            ChoiceRow {
+                label: @tr("" => "Float switch override");
+                help: @tr("" => "How floating windows take focus: Off never; Tiled focuses from tiled windows; All also switches between floating windows.");
+                items: [@tr("" => "Off"), @tr("" => "Tiled"), @tr("" => "All")];
+                current <=> AppState.input-float-switch-override-focus;
+            }
+            SwitchRow {
+                label: @tr("" => "Special fallthrough");
+                help: @tr("" => "Lets focus fall through to normal workspaces when a special workspace is open.");
+                checked <=> AppState.input-special-fallthrough;
+            }
+            ChoiceRow {
+                label: @tr("" => "Off-window axis events");
+                help: @tr("" => "What happens to pointer axis events outside windows: Ignore, Send, Clamp to the edge, or Warp the cursor.");
+                items: [@tr("" => "Ignore"), @tr("" => "Send"), @tr("" => "Clamp"), @tr("" => "Warp")];
+                current <=> AppState.input-off-window-axis-events;
+            }
+            ChoiceRow {
+                label: @tr("" => "Discrete scroll emulation");
+                help: @tr("" => "Turns mouse wheel events into touchpad-like scrolling: Off, Non-standard devices only, or All devices.");
+                items: [@tr("" => "Off"), @tr("" => "Non-standard"), @tr("" => "All")];
+                current <=> AppState.input-emulate-discrete-scroll;
+            }
+            SliderRow {
+                label: @tr("" => "Follow mouse shrink");
+                help: @tr("" => "Shrinks hitboxes of inactive windows that follow the mouse, in pixels.");
+                maximum: 300;
+                unit: " px";
+                last: true;
+                value <=> AppState.input-follow-mouse-shrink;
+            }
+        }
+    }
+
+    // --- Touchpad ---
+    if AppState.input-tab == 2 : VerticalLayout {
+        spacing: 8px;
+        SectionLabel { text: @tr("" => "TOUCHPAD"); }
+        Card {
+            SwitchRow {
+                label: @tr("" => "Disable while typing");
+                help: @tr("" => "Ignores touchpad input while a key is held.");
+                checked <=> AppState.input-touchpad-disable-while-typing;
+            }
+            SwitchRow {
+                label: @tr("" => "Natural scroll");
+                help: @tr("" => "Reverses the touchpad scroll direction.");
+                checked <=> AppState.input-touchpad-natural-scroll;
+            }
+            SliderRow {
+                label: @tr("" => "Scroll factor");
+                help: @tr("" => "Touchpad scroll multiplier. 1.00 leaves scrolling unchanged.");
+                maximum: 10000;
+                unit: "×";
+                hundredths: true;
+                value <=> AppState.input-touchpad-scroll-factor;
+            }
+            SwitchRow {
+                label: @tr("" => "Middle button emulation");
+                help: @tr("" => "Emulates a middle click when left and right are pressed together.");
+                checked <=> AppState.input-touchpad-middle-button-emulation;
+            }
+            ChoiceRow {
+                label: @tr("" => "Tap button map");
+                help: @tr("" => "Button order produced by two-finger and three-finger taps.");
+                items: [@tr("" => "Automatic"), @tr("" => "Left-Right-Middle"), @tr("" => "Left-Middle-Right")];
+                current <=> AppState.input-touchpad-tap-button-map;
+            }
+            SwitchRow {
+                label: @tr("" => "Clickfinger behaviour");
+                help: @tr("" => "Uses the number of fingers on the touchpad to choose the click button.");
+                checked <=> AppState.input-touchpad-clickfinger-behavior;
+            }
+            SwitchRow {
+                label: @tr("" => "Tap to click");
+                help: @tr("" => "Turns a tap into a click.");
+                checked <=> AppState.input-touchpad-tap-to-click;
+            }
+            ChoiceRow {
+                label: @tr("" => "Drag lock");
+                help: @tr("" => "Keeps a drag active after a tap-and-drag gesture: Off, On, or Sticky until tapped again.");
+                items: [@tr("" => "Off"), @tr("" => "On"), @tr("" => "Sticky")];
+                current <=> AppState.input-touchpad-drag-lock;
+            }
+            SwitchRow {
+                label: @tr("" => "Tap and drag");
+                help: @tr("" => "Lets you drag by tapping and moving the finger.");
+                checked <=> AppState.input-touchpad-tap-and-drag;
+            }
+            SwitchRow {
+                label: @tr("" => "Flip X");
+                help: @tr("" => "Reverses horizontal touchpad movement.");
+                checked <=> AppState.input-touchpad-flip-x;
+            }
+            SwitchRow {
+                label: @tr("" => "Flip Y");
+                help: @tr("" => "Reverses vertical touchpad movement.");
+                checked <=> AppState.input-touchpad-flip-y;
+            }
+            ChoiceRow {
+                label: @tr("" => "Three-finger drag");
+                help: @tr("" => "Starts dragging with three or four fingers instead of two: Off, 3 fingers, or 4 fingers.");
+                items: [@tr("" => "Off"), @tr("" => "3 fingers"), @tr("" => "4 fingers")];
+                current <=> AppState.input-touchpad-drag-3fg;
+                last: true;
+            }
+        }
+    }
+
+    // --- Devices ---
+    if AppState.input-tab == 3 : VerticalLayout {
+        spacing: 8px;
+        SectionLabel { text: @tr("" => "TOUCHSCREEN"); }
+        Card {
+            ChoiceRow {
+                label: @tr("" => "Transform");
+                help: @tr("" => "Rotates or flips the touch input to match the screen orientation.");
+                items: [@tr("" => "0°"), @tr("" => "90°"), @tr("" => "180°"), @tr("" => "270°"), @tr("" => "Flipped"), @tr("" => "Flip 90°"), @tr("" => "Flip 270°")];
+                current <=> AppState.input-touchdevice-transform;
+            }
+            TextFieldRow {
+                label: @tr("" => "Output");
+                help: @tr("" => "Monitor that receives touch input, for example HDMI-A-1. Leave empty or [[Auto]] to choose automatically.");
+                placeholder: "[[Auto]]";
+                value <=> AppState.input-touchdevice-output;
+            }
+            SwitchRow {
+                label: @tr("" => "Enabled");
+                help: @tr("" => "Enables touchscreen input.");
+                last: true;
+                checked <=> AppState.input-touchdevice-enabled;
+            }
+        }
+
+        SectionLabel { text: @tr("" => "VIRTUAL KEYBOARD"); }
+        Card {
+            ChoiceRow {
+                label: @tr("" => "Share states");
+                help: @tr("" => "Whether virtual keyboards share modifier state with physical ones: Off, On, or only for non-IME keyboards.");
+                items: [@tr("" => "Off"), @tr("" => "On"), @tr("" => "Non-IME only")];
+                current <=> AppState.input-virtualkeyboard-share-states;
+            }
+            SwitchRow {
+                label: @tr("" => "Release pressed on close");
+                help: @tr("" => "Releases keys that are still pressed when the virtual keyboard closes.");
+                last: true;
+                checked <=> AppState.input-virtualkeyboard-release-pressed-on-close;
+            }
+        }
+
+        SectionLabel { text: @tr("" => "GRAPHICS TABLET"); }
+        Card {
+            SwitchRow {
+                label: @tr("" => "Enabled");
+                help: @tr("" => "Enables graphics tablet input.");
+                checked <=> AppState.input-tablet-enabled;
+            }
+            ChoiceRow {
+                label: @tr("" => "Transform");
+                help: @tr("" => "Rotates or flips tablet input to match the screen orientation.");
+                items: [@tr("" => "0°"), @tr("" => "90°"), @tr("" => "180°"), @tr("" => "270°"), @tr("" => "Flipped"), @tr("" => "Flip 90°"), @tr("" => "Flip 270°")];
+                current <=> AppState.input-tablet-transform;
+            }
+            TextFieldRow {
+                label: @tr("" => "Output");
+                help: @tr("" => "Monitor that maps tablet input. Leave empty to map across all monitors.");
+                placeholder: "";
+                value <=> AppState.input-tablet-output;
+            }
+            SwitchRow {
+                label: @tr("" => "Left-handed");
+                help: @tr("" => "Maps the tablet for left-handed use.");
+                checked <=> AppState.input-tablet-left-handed;
+            }
+            SwitchRow {
+                label: @tr("" => "Relative input");
+                help: @tr("" => "Moves the cursor relative to its current position instead of mapping the whole tablet area.");
+                last: true;
+                checked <=> AppState.input-tablet-relative-input;
+            }
+        }
+    }
+}
