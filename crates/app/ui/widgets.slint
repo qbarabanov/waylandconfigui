@@ -304,55 +304,208 @@ export component Chip inherits Rectangle {
     }
 }
 
-// One mock window of a miniature desktop.
+// One mock window of a miniature desktop. Draws its own shadow, border, rounding,
+// blur tint, glow and dimming so the preview shows what each setting changes.
 component MockWin inherits Rectangle {
     in property <bool> active: false;
+    in property <bool> floating: false;
     in property <Look> look;
     in property <float> scale: 1;
-    background: Palette.card.with-alpha((root.active ? look.active-opacity : look.inactive-opacity) / 100);
-    border-width: look.border-size == 0 ? 0px : Math.max(1, look.border-size * root.scale) * 1px;
-    border-color: root.active ? look.active-color : look.inactive-color;
-    border-radius: look.rounding * 0.6px * root.scale;
-    Rectangle {
-        x: 10px * root.scale;
-        y: 10px * root.scale;
-        width: min(parent.width - 20px * root.scale, 60px * root.scale);
-        height: Math.max(2, 6 * root.scale) * 1px;
-        border-radius: self.height / 2;
-        background: Palette.separator;
+
+    background: transparent;
+    property <length> corner-radius: Math.min(root.look.rounding * 0.6px * root.scale, Math.min(root.width, root.height) / 2);
+    property <length> shadow-spread: Math.min(22, (4 + root.look.shadow-range * 0.28) * (root.look.shadow-scale / 100)) * 1px * root.scale;
+    property <length> shadow-offset: Math.min(10, 2 + root.look.shadow-range * 0.1) * 1px * root.scale;
+    property <int> shadow-layers: root.look.shadow-sharp ? 1 : Math.min(4, Math.max(2, root.look.shadow-power + 1));
+    property <float> body-alpha: (root.active ? root.look.active-opacity : root.look.inactive-opacity) / 100 * (root.look.blur ? 0.82 : 1);
+
+    // Soft shadow layers, largest and faintest first; a sharp shadow uses one layer.
+    for i in 4 : Rectangle {
+        visible: root.look.shadow && i < root.shadow-layers;
+        x: 0px - root.shadow-spread * (root.shadow-layers - i) / root.shadow-layers;
+        y: root.shadow-offset * (root.shadow-layers - i) / root.shadow-layers - root.shadow-spread * (root.shadow-layers - i) / root.shadow-layers;
+        width: parent.width + 2 * root.shadow-spread * (root.shadow-layers - i) / root.shadow-layers;
+        height: parent.height + 2 * root.shadow-spread * (root.shadow-layers - i) / root.shadow-layers;
+        border-radius: root.corner-radius + root.shadow-spread * (root.shadow-layers - i) / root.shadow-layers;
+        background: root.look.shadow-color.with-alpha(root.look.shadow-sharp ? 0.42 : (0.20 - i * 0.035));
     }
-    if !root.active && look.dim-inactive : Rectangle {
-        background: #000000.with-alpha(look.dim-strength / 100);
-        border-radius: parent.border-radius;
+
+    body := Rectangle {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+        background: Palette.card.with-alpha(root.body-alpha);
+        border-width: root.look.border-size == 0 ? 0px : Math.max(1, root.look.border-size * root.scale) * 1px;
+        border-color: root.active ? root.look.active-color : root.look.inactive-color;
+        border-radius: root.corner-radius;
+        clip: true;
+
+        // Mock title bar with three window buttons.
+        Rectangle {
+            width: parent.width;
+            height: Math.max(7, 16 * root.scale) * 1px;
+            background: root.active ? Palette.accent.with-alpha(0.20) : Palette.separator.with-alpha(0.65);
+        }
+        for i in 3 : Rectangle {
+            x: 6px * root.scale + i * 6px * root.scale;
+            y: Math.max(3, 5 * root.scale) * 1px;
+            width: Math.max(2, 3 * root.scale) * 1px;
+            height: self.width;
+            border-radius: self.width / 2;
+            background: root.active ? Palette.accent : Palette.secondary;
+            opacity: 0.75;
+        }
+        // Mock text lines and a small accent badge.
+        Rectangle {
+            x: 8px * root.scale;
+            y: 24px * root.scale;
+            width: parent.width * 0.45;
+            height: Math.max(2, 4 * root.scale) * 1px;
+            border-radius: 2px;
+            background: Palette.label.with-alpha(root.active ? 0.55 : 0.30);
+        }
+        Rectangle {
+            x: 8px * root.scale;
+            y: 34px * root.scale;
+            width: parent.width * 0.64;
+            height: Math.max(2, 3 * root.scale) * 1px;
+            border-radius: 2px;
+            background: Palette.secondary.with-alpha(root.active ? 0.45 : 0.25);
+        }
+        Rectangle {
+            x: 8px * root.scale;
+            y: 44px * root.scale;
+            width: parent.width * 0.30;
+            height: Math.max(2, 3 * root.scale) * 1px;
+            border-radius: 2px;
+            background: Palette.secondary.with-alpha(root.active ? 0.45 : 0.25);
+        }
+        Rectangle {
+            x: 8px * root.scale;
+            y: 56px * root.scale;
+            width: Math.min(parent.width * 0.34, 46px * root.scale);
+            height: Math.max(3, 9 * root.scale) * 1px;
+            border-radius: 3px;
+            background: root.active ? Palette.accent.with-alpha(0.75) : Palette.secondary.with-alpha(0.30);
+        }
+
+        // Frosted glass tint: a schematic stand-in for backdrop blur and vibrancy.
+        if root.look.blur : Rectangle {
+            width: parent.width;
+            height: parent.height;
+            border-radius: root.corner-radius;
+            background: Palette.desk.with-alpha(0.10).mix(Palette.accent.with-alpha(root.look.blur-vibrancy / 400), 0.35);
+        }
+
+        // Inner glow: a soft rim just inside the border.
+        if root.look.glow : Rectangle {
+            width: parent.width;
+            height: parent.height;
+            border-radius: root.corner-radius;
+            border-width: Math.max(1, Math.min(5, 1 + root.look.glow-range * 0.07) * root.scale) * 1px;
+            border-color: root.look.glow-color.with-alpha(Math.min(0.70, 0.35 + root.look.glow-power * 0.07));
+        }
+
+        // Dim inactive windows.
+        if !root.active && root.look.dim-inactive : Rectangle {
+            width: parent.width;
+            height: parent.height;
+            border-radius: root.corner-radius;
+            background: #000000.with-alpha(root.look.dim-strength / 100);
+        }
     }
 }
 
 // Miniature desktop reflecting a `Look`. Used for the live preview and for store cards.
+// `detailed` adds a floating window, motion-blur ghosts and a mock popup for the preview.
 export component MiniDesktop inherits Rectangle {
     in property <Look> look;
     in property <float> scale: 1;
+    in property <bool> detailed: false;
+    in property <length> gap-in: root.look.gaps-in * 0.6px * root.scale;
+    in property <length> gap-out: root.look.gaps-out * 0.5px * root.scale;
+    in property <length> float-margin: Math.max(3px, (root.look.float-gaps > 0 ? root.look.float-gaps : root.look.gaps-out) * 0.45px * root.scale);
+    in property <length> float-w: Math.min(root.width * 0.44, 150px * root.scale);
+    in property <length> float-h: Math.min(root.height * 0.42, 92px * root.scale);
+    property <length> float-x: root.width - root.float-w - root.float-margin;
+    property <length> float-y: root.height - root.float-h - root.float-margin;
     background: Palette.desk;
     border-radius: 12px * Math.max(0.5, root.scale);
     clip: true;
+
+    // Wallpaper shapes: crisp behind transparent windows, tinted when blur is on.
+    Rectangle {
+        x: root.width * 0.06;
+        y: root.height * 0.12;
+        width: root.width * 0.34;
+        height: self.width;
+        border-radius: self.width / 2;
+        background: Palette.accent.with-alpha(0.38);
+    }
+    Rectangle {
+        x: root.width * 0.64;
+        y: -root.height * 0.14;
+        width: root.width * 0.40;
+        height: self.width;
+        border-radius: self.width / 2;
+        background: #ff8a65.with-alpha(0.34);
+    }
+    Rectangle {
+        x: root.width * 0.72;
+        y: root.height * 0.52;
+        width: root.width * 0.30;
+        height: self.width;
+        border-radius: self.width / 2;
+        background: #34c759.with-alpha(0.30);
+    }
+
+    // Tiled windows: the left one is wider, and the right side differs by layout.
     HorizontalLayout {
-        padding: root.look.gaps-out * 0.5px * root.scale;
-        spacing: root.look.gaps-in * 0.6px * root.scale;
-        MockWin { active: true; look: root.look; scale: root.scale; }
+        padding: root.gap-out;
+        spacing: root.gap-in;
+        MockWin { active: true; horizontal-stretch: 5; look: root.look; scale: root.scale; }
         if !root.look.layout-master : VerticalLayout {
-            spacing: root.look.gaps-in * 0.6px * root.scale;
+            horizontal-stretch: 4;
+            spacing: root.gap-in;
             MockWin { look: root.look; scale: root.scale; }
             HorizontalLayout {
-                spacing: root.look.gaps-in * 0.6px * root.scale;
+                spacing: root.gap-in;
                 MockWin { look: root.look; scale: root.scale; }
                 MockWin { look: root.look; scale: root.scale; }
             }
         }
         if root.look.layout-master : VerticalLayout {
-            spacing: root.look.gaps-in * 0.6px * root.scale;
+            horizontal-stretch: 4;
+            spacing: root.gap-in;
             MockWin { look: root.look; scale: root.scale; }
             MockWin { look: root.look; scale: root.scale; }
             MockWin { look: root.look; scale: root.scale; }
         }
+    }
+
+    // Motion blur ghosts trail behind the floating window.
+    for i in 2 : Rectangle {
+        visible: root.detailed && root.look.motion-blur;
+        x: root.float-x + (10 + i * 8) * 1px * root.scale;
+        y: root.float-y + (3 + i * 2) * 1px * root.scale;
+        width: root.float-w;
+        height: root.float-h;
+        border-radius: Math.min(root.look.rounding * 0.6px * root.scale, Math.min(root.float-w, root.float-h) / 2);
+        background: Palette.card.with-alpha(0.14);
+        border-width: 1px;
+        border-color: Palette.secondary.with-alpha(0.25);
+    }
+
+    // A floating window shows floating gaps, rounding, shadow and glow.
+    if root.detailed : MockWin {
+        x: root.float-x;
+        y: root.float-y;
+        width: root.float-w;
+        height: root.float-h;
+        floating: true;
+        look: root.look;
+        scale: root.scale;
     }
 }
 

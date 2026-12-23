@@ -30,8 +30,10 @@ export global Palette {
 export struct Look {
     gaps-in: float,
     gaps-out: float,
+    float-gaps: float,
     border-size: float,
     rounding: float,
+    rounding-power: float,
     layout-master: bool,
     resize-on-border: bool,
     active-color: color,
@@ -41,7 +43,20 @@ export struct Look {
     dim-inactive: bool,
     dim-strength: float,
     blur: bool,
+    blur-vibrancy: float,
+    blur-popups: bool,
     shadow: bool,
+    shadow-range: float,
+    shadow-power: float,
+    shadow-color: color,
+    shadow-sharp: bool,
+    shadow-scale: float,
+    glow: bool,
+    glow-range: float,
+    glow-power: float,
+    glow-color: color,
+    motion-blur: bool,
+    motion-blur-samples: float,
     animations: bool,
 }
 
@@ -70,6 +85,11 @@ export global AppState {
     in property <string> connect-hint;
     in-out property <bool> connected: true;
 
+    // Compositor detection, filled at startup by src/wm.rs.
+    in property <string> running-wm: "";
+    in property <string> installed-wms: "";
+    in property <bool> wm-supported: true;
+
     // Windows
     in-out property <float> gaps-in: 5;
     in-out property <float> gaps-out: 20;
@@ -79,9 +99,9 @@ export global AppState {
     in-out property <bool> resize-on-border: false;
 
     in-out property <float> gaps-workspaces: 0;
+    in-out property <float> float-gaps: 0;
     in-out property <float> grab-area: 15;
     in-out property <bool> hover-icon: true;
-    in-out property <bool> no-border-floating: false;
     in-out property <bool> allow-tearing: false;
 
     // Border colours (0-255 per channel)
@@ -91,8 +111,19 @@ export global AppState {
     in-out property <float> inactive-r: 68;
     in-out property <float> inactive-g: 68;
     in-out property <float> inactive-b: 68;
+
+    // Shadow and glow colours (0-255 per channel)
+    in-out property <float> shadow-r: 26;
+    in-out property <float> shadow-g: 26;
+    in-out property <float> shadow-b: 26;
+    in-out property <float> glow-r: 51;
+    in-out property <float> glow-g: 204;
+    in-out property <float> glow-b: 255;
+
     out property <color> active-color: rgb(Math.round(active-r), Math.round(active-g), Math.round(active-b));
     out property <color> inactive-color: rgb(Math.round(inactive-r), Math.round(inactive-g), Math.round(inactive-b));
+    out property <color> shadow-color: rgb(Math.round(shadow-r), Math.round(shadow-g), Math.round(shadow-b));
+    out property <color> glow-color: rgb(Math.round(glow-r), Math.round(glow-g), Math.round(glow-b));
 
     // Opacity and effects (percent)
     in-out property <float> active-opacity: 100;
@@ -104,13 +135,29 @@ export global AppState {
     in-out property <bool> animations: true;
 
     // Extra decoration and misc settings
+    in-out property <float> rounding-power: 2;
     in-out property <float> fullscreen-opacity: 100;
     in-out property <float> dim-around: 40;
+    in-out property <bool> dim-modal: true;
+    in-out property <float> dim-special: 20;
     in-out property <float> blur-size: 8;
     in-out property <float> blur-passes: 1;
     in-out property <bool> blur-xray: false;
+    in-out property <float> blur-vibrancy: 17;
+    in-out property <bool> blur-popups: false;
+    in-out property <bool> blur-special: false;
+    in-out property <bool> blur-ignore-opacity: true;
+    in-out property <bool> blur-new-optimizations: true;
     in-out property <float> shadow-range: 4;
     in-out property <float> shadow-power: 3;
+    in-out property <bool> shadow-sharp: false;
+    in-out property <float> shadow-scale: 100;
+    in-out property <bool> glow: false;
+    in-out property <float> glow-range: 10;
+    in-out property <float> glow-power: 3;
+    in-out property <bool> motion-blur: false;
+    in-out property <float> motion-blur-samples: 7;
+    in-out property <bool> workspace-wraparound: false;
     in-out property <bool> vfr: true;
     in-out property <bool> no-logo: false;
     in-out property <bool> no-splash: false;
@@ -119,8 +166,10 @@ export global AppState {
     out property <Look> look: {
         gaps-in: gaps-in,
         gaps-out: gaps-out,
+        float-gaps: float-gaps,
         border-size: border-size,
         rounding: rounding,
+        rounding-power: rounding-power,
         layout-master: layout-master,
         resize-on-border: resize-on-border,
         active-color: active-color,
@@ -130,7 +179,20 @@ export global AppState {
         dim-inactive: dim-inactive,
         dim-strength: dim-strength,
         blur: blur,
+        blur-vibrancy: blur-vibrancy,
+        blur-popups: blur-popups,
         shadow: shadow,
+        shadow-range: shadow-range,
+        shadow-power: shadow-power,
+        shadow-color: shadow-color,
+        shadow-sharp: shadow-sharp,
+        shadow-scale: shadow-scale,
+        glow: glow,
+        glow-range: glow-range,
+        glow-power: glow-power,
+        glow-color: glow-color,
+        motion-blur: motion-blur,
+        motion-blur-samples: motion-blur-samples,
         animations: animations,
     };
 
