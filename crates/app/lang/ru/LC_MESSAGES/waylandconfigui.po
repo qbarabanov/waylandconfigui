@@ -204,8 +204,8 @@ msgstr "Эта сессия пока не поддерживается"
 msgid "WaylandConfiGui detected {}. This build only manages Hyprland, so its settings are hidden to avoid changing the wrong compositor."
 msgstr "WaylandConfiGui обнаружил {}. Эта сборка умеет настраивать только Hyprland, поэтому её параметры скрыты, чтобы не менять другой композитор."
 
-msgid "Start Hyprland and reopen the app to edit its appearance."
-msgstr "Запустите Hyprland и откройте приложение снова, чтобы настроить его внешний вид."
+msgid "Start Hyprland and reopen the app to edit its settings."
+msgstr "Запустите Hyprland и откройте приложение снова, чтобы настроить его параметры."
 
 msgid "Apply"
 msgstr "Применить"
@@ -482,3 +482,444 @@ msgstr "Размытие: {} · Тени: {} · Свечение: {} · Аним
 
 msgid "Borders · shadow · glow"
 msgstr "Рамки · тень · свечение"
+
+msgid "Keyboard"
+msgstr "Клавиатура"
+
+msgid "Mouse"
+msgstr "Мышь"
+
+msgid "Touchpad"
+msgstr "Тачпад"
+
+msgid "Devices"
+msgstr "Устройства"
+
+msgid "KEYBOARD"
+msgstr "КЛАВИАТУРА"
+
+msgid "Model"
+msgstr "Модель"
+
+msgid "Keyboard model name passed to XKB, for example pc105. Empty uses the default."
+msgstr "Имя модели клавиатуры для XKB, например pc105. Пустое значение — по умолчанию."
+
+msgid "XKB layout codes, for example us,ru. Multiple layouts are separated by commas."
+msgstr "Коды раскладок XKB, например us,ru. Несколько раскладок разделяются запятыми."
+
+msgid "Variant"
+msgstr "Вариант"
+
+msgid "XKB variant of the layout, for example intl or dvorak. Empty uses the default variant."
+msgstr "Вариант раскладки XKB, например intl или dvorak. Пустое значение — вариант по умолчанию."
+
+msgid "Options"
+msgstr "Параметры"
+
+msgid "XKB options such as ctrl:nocaps or compose:ralt, separated by spaces."
+msgstr "Параметры XKB, например ctrl:nocaps или compose:ralt, через пробел."
+
+msgid "Rules"
+msgstr "Правила"
+
+msgid "XKB rules file name, usually evdev. Empty uses the default."
+msgstr "Имя файла правил XKB, обычно evdev. Пустое значение — по умолчанию."
+
+msgid "Keymap file"
+msgstr "Файл раскладки"
+
+msgid "Path to a custom XKB keymap file. When set, it replaces the layout fields."
+msgstr "Путь к пользовательскому файлу раскладки XKB. Если задан, заменяет поля раскладки."
+
+msgid "Num Lock on by default"
+msgstr "Num Lock при запуске"
+
+msgid "Turns Num Lock on when Hyprland starts."
+msgstr "Включает Num Lock при запуске Hyprland."
+
+msgid "Resolve binds by symbol"
+msgstr "Привязки по символу"
+
+msgid "Matches keybindings by the symbol on the key, so they follow the active layout."
+msgstr "Сопоставляет горячие клавиши по символу на клавише, поэтому они следуют активной раскладке."
+
+msgid "Repeat rate"
+msgstr "Частота повтора"
+
+msgid "How many times per second a held key repeats."
+msgstr "Сколько раз в секунду повторяется удерживаемая клавиша."
+
+msgid "Repeat delay"
+msgstr "Задержка повтора"
+
+msgid "How long a key must be held before it starts repeating, in milliseconds."
+msgstr "Через сколько миллисекунд удерживаемая клавиша начинает повторяться."
+
+msgid "POINTER"
+msgstr "УКАЗАТЕЛЬ"
+
+msgid "Sensitivity"
+msgstr "Чувствительность"
+
+msgid "Pointer speed. 0.00 keeps the normal speed, negative is slower and positive is faster."
+msgstr "Скорость указателя. 0.00 — обычная скорость, отрицательное значение медленнее, положительное быстрее."
+
+msgid "Acceleration profile"
+msgstr "Профиль ускорения"
+
+msgid "How pointer acceleration is calculated. Automatic uses Hyprland's default; Custom uses the scroll points curve below."
+msgstr "Как рассчитывается ускорение указателя. Автоматически — значение Hyprland по умолчанию; Пользовательский использует кривую точек прокрутки ниже."
+
+msgid "Automatic"
+msgstr "Автоматически"
+
+msgid "Adaptive"
+msgstr "Адаптивный"
+
+msgid "Flat"
+msgstr "Плоский"
+
+msgid "Custom"
+msgstr "Пользовательский"
+
+msgid "Force no acceleration"
+msgstr "Без ускорения"
+
+msgid "Disables pointer acceleration completely."
+msgstr "Полностью отключает ускорение указателя."
+
+msgid "Rotation"
+msgstr "Поворот"
+
+msgid "Rotates the pointer input by whole degrees."
+msgstr "Поворачивает ввод указателя на целое число градусов."
+
+msgid "Left-handed"
+msgstr "Для левшей"
+
+msgid "Swaps the left and right mouse buttons."
+msgstr "Меняет местами левую и правую кнопки мыши."
+
+msgid "Scroll points"
+msgstr "Точки прокрутки"
+
+msgid "Custom scroll acceleration curve as pairs of values, for example 0 0 0.5 1 1 2. Used with the Custom acceleration profile."
+msgstr "Пользовательская кривая ускорения прокрутки в виде пар значений, например 0 0 0.5 1 1 2. Используется с пользовательским профилем ускорения."
+
+msgid "Scroll method"
+msgstr "Способ прокрутки"
+
+msgid "How scrolling is triggered. Automatic uses the default."
+msgstr "Как срабатывает прокрутка. Автоматически — значение по умолчанию."
+
+msgid "Two-finger"
+msgstr "Двумя пальцами"
+
+msgid "Edge"
+msgstr "Краем"
+
+msgid "On button down"
+msgstr "При нажатии кнопки"
+
+msgid "No scroll"
+msgstr "Без прокрутки"
+
+msgid "Scroll button"
+msgstr "Кнопка прокрутки"
+
+msgid "Mouse button number used for scrolling. 0 uses the default."
+msgstr "Номер кнопки мыши для прокрутки. 0 — значение по умолчанию."
+
+msgid "Scroll button lock"
+msgstr "Фиксация кнопки прокрутки"
+
+msgid "Holds the scroll button pressed until pressed again."
+msgstr "Удерживает кнопку прокрутки нажатой до повторного нажатия."
+
+msgid "Scroll factor"
+msgstr "Множитель прокрутки"
+
+msgid "Mouse wheel scroll multiplier. 1.00 leaves scrolling unchanged."
+msgstr "Множитель прокрутки колесом мыши. 1.00 оставляет прокрутку без изменений."
+
+msgid "Natural scroll"
+msgstr "Естественная прокрутка"
+
+msgid "Reverses the scroll direction."
+msgstr "Меняет направление прокрутки на обратное."
+
+msgid "FOCUS AND WINDOW SWITCHING"
+msgstr "ФОКУС И ПЕРЕКЛЮЧЕНИЕ ОКОН"
+
+msgid "Follow mouse"
+msgstr "Фокус за мышью"
+
+msgid "How window focus follows the pointer. Disabled turns it off; Follow focuses under the cursor; Detached reuses the last window; Separate leaves focus unchanged until clicked."
+msgstr "Как фокус окна следует за указателем. Отключено — выключено; Следовать — фокус на окне под курсором; Отдельно — используется последнее окно; Раздельно — фокус не меняется до клика."
+
+msgid "Disabled"
+msgstr "Отключено"
+
+msgid "Follow"
+msgstr "Следовать"
+
+msgid "Detached"
+msgstr "Отдельно"
+
+msgid "Separate"
+msgstr "Раздельно"
+
+msgid "Focus threshold"
+msgstr "Порог фокуса"
+
+msgid "How far the pointer must move before focus changes, in pixels."
+msgstr "На сколько пикселей должен сдвинуться указатель, чтобы сменился фокус."
+
+msgid "Swallow focus click"
+msgstr "Поглощать клик фокуса"
+
+msgid "Sends the click that focuses a window to it immediately."
+msgstr "Сразу передаёт окну клик, которым оно получает фокус."
+
+msgid "Focus on close"
+msgstr "Фокус при закрытии"
+
+msgid "Which window receives focus when the active one closes: the next one, the one under the cursor, or the most recently used."
+msgstr "Какое окно получает фокус при закрытии активного: следующее, под курсором или последнее использованное."
+
+msgid "Next"
+msgstr "Следующее"
+
+msgid "Cursor"
+msgstr "Под курсором"
+
+msgid "Recent"
+msgstr "Последнее"
+
+msgid "Mouse refocus"
+msgstr "Возврат фокуса мышью"
+
+msgid "Refocuses the window under the cursor when the pointer enters it."
+msgstr "Возвращает фокус окну под курсором, когда указатель попадает на него."
+
+msgid "Float switch override"
+msgstr "Переключение плавающих окон"
+
+msgid "How floating windows take focus: Off never; Tiled focuses from tiled windows; All also switches between floating windows."
+msgstr "Как плавающие окна получают фокус: Выкл. — никогда; Тайловые — от тайловых окон; Все — также между плавающими окнами."
+
+msgid "Off"
+msgstr "Выкл."
+
+msgid "Tiled"
+msgstr "Тайловые"
+
+msgid "All"
+msgstr "Все"
+
+msgid "Special fallthrough"
+msgstr "Проваливание special"
+
+msgid "Lets focus fall through to normal workspaces when a special workspace is open."
+msgstr "Позволяет фокусу переходить на обычные рабочие столы, когда открыт специальный (special) рабочий стол."
+
+msgid "Off-window axis events"
+msgstr "События осей вне окон"
+
+msgid "What happens to pointer axis events outside windows: Ignore, Send, Clamp to the edge, or Warp the cursor."
+msgstr "Что происходит с событиями осей указателя вне окон: Игнорировать, Отправлять, Ограничивать краем или Переносить курсор."
+
+msgid "Ignore"
+msgstr "Игнорировать"
+
+msgid "Send"
+msgstr "Отправлять"
+
+msgid "Clamp"
+msgstr "Ограничивать"
+
+msgid "Warp"
+msgstr "Переносить"
+
+msgid "Discrete scroll emulation"
+msgstr "Эмуляция дискретной прокрутки"
+
+msgid "Turns mouse wheel events into touchpad-like scrolling: Off, Non-standard devices only, or All devices."
+msgstr "Превращает события колеса мыши в прокрутку как на тачпаде: Выкл., Только нестандартные устройства или Все устройства."
+
+msgid "Non-standard"
+msgstr "Нестандартные"
+
+msgid "Follow mouse shrink"
+msgstr "Сжатие зоны фокуса"
+
+msgid "Shrinks hitboxes of inactive windows that follow the mouse, in pixels."
+msgstr "Уменьшает область попадания неактивных окон, следующих за мышью, в пикселях."
+
+msgid "TOUCHPAD"
+msgstr "ТАЧПАД"
+
+msgid "Disable while typing"
+msgstr "Отключать при наборе"
+
+msgid "Ignores touchpad input while a key is held."
+msgstr "Игнорирует ввод с тачпада, пока удерживается клавиша."
+
+msgid "Reverses the touchpad scroll direction."
+msgstr "Меняет направление прокрутки тачпада на обратное."
+
+msgid "Touchpad scroll multiplier. 1.00 leaves scrolling unchanged."
+msgstr "Множитель прокрутки тачпада. 1.00 оставляет прокрутку без изменений."
+
+msgid "Middle button emulation"
+msgstr "Эмуляция средней кнопки"
+
+msgid "Emulates a middle click when left and right are pressed together."
+msgstr "Эмулирует средний клик при одновременном нажатии левой и правой кнопок."
+
+msgid "Tap button map"
+msgstr "Карта кнопок касания"
+
+msgid "Button order produced by two-finger and three-finger taps."
+msgstr "Порядок кнопок при касании двумя и тремя пальцами."
+
+msgid "Left-Right-Middle"
+msgstr "Левая-Правая-Средняя"
+
+msgid "Left-Middle-Right"
+msgstr "Левая-Средняя-Правая"
+
+msgid "Clickfinger behaviour"
+msgstr "Поведение Clickfinger"
+
+msgid "Uses the number of fingers on the touchpad to choose the click button."
+msgstr "Выбирает кнопку клика по количеству пальцев на тачпаде."
+
+msgid "Tap to click"
+msgstr "Касание как клик"
+
+msgid "Turns a tap into a click."
+msgstr "Превращает касание в клик."
+
+msgid "Drag lock"
+msgstr "Фиксация перетаскивания"
+
+msgid "Keeps a drag active after a tap-and-drag gesture: Off, On, or Sticky until tapped again."
+msgstr "Оставляет перетаскивание активным после жеста касанием: Выкл., Вкл. или Sticky до следующего касания."
+
+msgid "On"
+msgstr "Вкл."
+
+msgid "Sticky"
+msgstr "Sticky"
+
+msgid "Tap and drag"
+msgstr "Касание с перетаскиванием"
+
+msgid "Lets you drag by tapping and moving the finger."
+msgstr "Позволяет перетаскивать, коснувшись и двигая пальцем."
+
+msgid "Flip X"
+msgstr "Отразить по X"
+
+msgid "Reverses horizontal touchpad movement."
+msgstr "Меняет горизонтальное движение по тачпаду на обратное."
+
+msgid "Flip Y"
+msgstr "Отразить по Y"
+
+msgid "Reverses vertical touchpad movement."
+msgstr "Меняет вертикальное движение по тачпаду на обратное."
+
+msgid "Three-finger drag"
+msgstr "Перетаскивание тремя пальцами"
+
+msgid "Starts dragging with three or four fingers instead of two: Off, 3 fingers, or 4 fingers."
+msgstr "Начинает перетаскивание тремя или четырьмя пальцами вместо двух: Выкл., 3 пальца или 4 пальца."
+
+msgid "3 fingers"
+msgstr "3 пальца"
+
+msgid "4 fingers"
+msgstr "4 пальца"
+
+msgid "TOUCHSCREEN"
+msgstr "СЕНСОРНЫЙ ЭКРАН"
+
+msgid "Transform"
+msgstr "Ориентация"
+
+msgid "Rotates or flips the touch input to match the screen orientation."
+msgstr "Поворачивает или отражает сенсорный ввод в соответствии с ориентацией экрана."
+
+msgid "0°"
+msgstr "0°"
+
+msgid "90°"
+msgstr "90°"
+
+msgid "180°"
+msgstr "180°"
+
+msgid "270°"
+msgstr "270°"
+
+msgid "Flipped"
+msgstr "Отражено"
+
+msgid "Flip 90°"
+msgstr "Отражено 90°"
+
+msgid "Flip 270°"
+msgstr "Отражено 270°"
+
+msgid "Output"
+msgstr "Выход"
+
+msgid "Monitor that receives touch input, for example HDMI-A-1. Leave empty or [[Auto]] to choose automatically."
+msgstr "Монитор, получающий сенсорный ввод, например HDMI-A-1. Оставьте пустым или [[Auto]], чтобы выбрать автоматически."
+
+msgid "Enabled"
+msgstr "Включено"
+
+msgid "Enables touchscreen input."
+msgstr "Включает сенсорный ввод."
+
+msgid "VIRTUAL KEYBOARD"
+msgstr "ВИРТУАЛЬНАЯ КЛАВИАТУРА"
+
+msgid "Share states"
+msgstr "Общие состояния"
+
+msgid "Whether virtual keyboards share modifier state with physical ones: Off, On, or only for non-IME keyboards."
+msgstr "Делятся ли виртуальные клавиатуры состояниями модификаторов с физическими: Выкл., Вкл. или только для клавиатур без IME."
+
+msgid "Non-IME only"
+msgstr "Только без IME"
+
+msgid "Release pressed on close"
+msgstr "Отпускать клавиши при закрытии"
+
+msgid "Releases keys that are still pressed when the virtual keyboard closes."
+msgstr "Отпускает клавиши, которые остаются нажатыми при закрытии виртуальной клавиатуры."
+
+msgid "GRAPHICS TABLET"
+msgstr "ГРАФИЧЕСКИЙ ПЛАНШЕТ"
+
+msgid "Enables graphics tablet input."
+msgstr "Включает ввод с графического планшета."
+
+msgid "Rotates or flips tablet input to match the screen orientation."
+msgstr "Поворачивает или отражает ввод планшета в соответствии с ориентацией экрана."
+
+msgid "Monitor that maps tablet input. Leave empty to map across all monitors."
+msgstr "Монитор, на который отображается ввод планшета. Оставьте пустым, чтобы охватить все мониторы."
+
+msgid "Maps the tablet for left-handed use."
+msgstr "Настраивает планшет для использования левой рукой."
+
+msgid "Relative input"
+msgstr "Относительный ввод"
+
+msgid "Moves the cursor relative to its current position instead of mapping the whole tablet area."
+msgstr "Перемещает курсор относительно текущего положения вместо отображения всей области планшета."
