@@ -158,6 +158,7 @@ impl<R: Runner> Backend for HyprlandBackend<R> {
                 "misc:disable_splash_rendering",
                 d.disable_splash_rendering,
             ),
+            input: d.input,
         }
         .clamped())
     }

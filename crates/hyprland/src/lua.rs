@@ -15,9 +15,29 @@ fn ratio(percent: u32) -> String {
     format!("{:.2}", f64::from(percent) / 100.0)
 }
 
+/// Quotes a string for Lua, escaping quotes, backslashes and control characters.
+fn lua_string(text: &str) -> String {
+    let mut out = String::with_capacity(text.len() + 2);
+    out.push('"');
+    for ch in text.chars() {
+        match ch {
+            '\\' => out.push_str("\\\\"),
+            '"' => out.push_str("\\\""),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if c.is_control() => out.push_str(&format!("\\{:03}", c as u32)),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
 /// Builds the complete text of `waylandconfigui.lua` for these settings.
 pub fn render(s: &Settings) -> String {
     let s = s.clamped();
+    let input = &s.input;
     let mut out = String::from(HEADER);
     let mut line = |depth: usize, text: String| {
         out.push_str(&"    ".repeat(depth));
@@ -54,6 +74,186 @@ pub fn render(s: &Settings) -> String {
             s.inactive_border.to_hex()
         ),
     );
+    line(2, "},".into());
+    line(1, "},".into());
+    line(1, "input = {".into());
+    line(2, format!("kb_model = {},", lua_string(&input.kb_model)));
+    line(2, format!("kb_layout = {},", lua_string(&input.kb_layout)));
+    line(
+        2,
+        format!("kb_variant = {},", lua_string(&input.kb_variant)),
+    );
+    line(
+        2,
+        format!("kb_options = {},", lua_string(&input.kb_options)),
+    );
+    line(2, format!("kb_rules = {},", lua_string(&input.kb_rules)));
+    line(2, format!("kb_file = {},", lua_string(&input.kb_file)));
+    line(
+        2,
+        format!("numlock_by_default = {},", input.numlock_by_default),
+    );
+    line(
+        2,
+        format!("resolve_binds_by_sym = {},", input.resolve_binds_by_sym),
+    );
+    line(2, format!("repeat_rate = {},", input.repeat_rate));
+    line(2, format!("repeat_delay = {},", input.repeat_delay));
+    line(
+        2,
+        format!("sensitivity = {:.2},", f64::from(input.sensitivity) / 100.0),
+    );
+    line(
+        2,
+        format!("accel_profile = {},", lua_string(&input.accel_profile)),
+    );
+    line(2, format!("force_no_accel = {},", input.force_no_accel));
+    line(2, format!("rotation = {},", input.rotation));
+    line(2, format!("left_handed = {},", input.left_handed));
+    line(
+        2,
+        format!("scroll_points = {},", lua_string(&input.scroll_points)),
+    );
+    line(
+        2,
+        format!("scroll_method = {},", lua_string(&input.scroll_method)),
+    );
+    line(2, format!("scroll_button = {},", input.scroll_button));
+    line(
+        2,
+        format!("scroll_button_lock = {},", input.scroll_button_lock),
+    );
+    line(
+        2,
+        format!(
+            "scroll_factor = {:.2},",
+            f64::from(input.scroll_factor) / 100.0
+        ),
+    );
+    line(2, format!("natural_scroll = {},", input.natural_scroll));
+    line(2, format!("follow_mouse = {},", input.follow_mouse));
+    line(
+        2,
+        format!(
+            "follow_mouse_threshold = {:.2},",
+            f64::from(input.follow_mouse_threshold) / 100.0
+        ),
+    );
+    line(
+        2,
+        format!("swallow_focus_click = {},", input.swallow_focus_click),
+    );
+    line(2, format!("focus_on_close = {},", input.focus_on_close));
+    line(2, format!("mouse_refocus = {},", input.mouse_refocus));
+    line(
+        2,
+        format!(
+            "float_switch_override_focus = {},",
+            input.float_switch_override_focus
+        ),
+    );
+    line(
+        2,
+        format!("special_fallthrough = {},", input.special_fallthrough),
+    );
+    line(
+        2,
+        format!("off_window_axis_events = {},", input.off_window_axis_events),
+    );
+    line(
+        2,
+        format!(
+            "emulate_discrete_scroll = {},",
+            input.emulate_discrete_scroll
+        ),
+    );
+    line(
+        2,
+        format!("follow_mouse_shrink = {},", input.follow_mouse_shrink),
+    );
+    line(2, "touchpad = {".into());
+    line(
+        3,
+        format!(
+            "disable_while_typing = {},",
+            input.touchpad_disable_while_typing
+        ),
+    );
+    line(
+        3,
+        format!("natural_scroll = {},", input.touchpad_natural_scroll),
+    );
+    line(
+        3,
+        format!(
+            "scroll_factor = {:.2},",
+            f64::from(input.touchpad_scroll_factor) / 100.0
+        ),
+    );
+    line(
+        3,
+        format!(
+            "middle_button_emulation = {},",
+            input.touchpad_middle_button_emulation
+        ),
+    );
+    line(
+        3,
+        format!(
+            "tap_button_map = {},",
+            lua_string(&input.touchpad_tap_button_map)
+        ),
+    );
+    line(
+        3,
+        format!(
+            "clickfinger_behavior = {},",
+            input.touchpad_clickfinger_behavior
+        ),
+    );
+    line(
+        3,
+        format!("[\"tap-to-click\"] = {},", input.touchpad_tap_to_click),
+    );
+    line(3, format!("drag_lock = {},", input.touchpad_drag_lock));
+    line(
+        3,
+        format!("[\"tap-and-drag\"] = {},", input.touchpad_tap_and_drag),
+    );
+    line(3, format!("flip_x = {},", input.touchpad_flip_x));
+    line(3, format!("flip_y = {},", input.touchpad_flip_y));
+    line(3, format!("drag_3fg = {},", input.touchpad_drag_3fg));
+    line(2, "},".into());
+    line(2, "touchdevice = {".into());
+    line(3, format!("transform = {},", input.touchdevice_transform));
+    line(
+        3,
+        format!("output = {},", lua_string(&input.touchdevice_output)),
+    );
+    line(3, format!("enabled = {},", input.touchdevice_enabled));
+    line(2, "},".into());
+    line(2, "virtualkeyboard = {".into());
+    line(
+        3,
+        format!("share_states = {},", input.virtualkeyboard_share_states),
+    );
+    line(
+        3,
+        format!(
+            "release_pressed_on_close = {},",
+            input.virtualkeyboard_release_pressed_on_close
+        ),
+    );
+    line(2, "},".into());
+    line(2, "tablet = {".into());
+    line(3, format!("enabled = {},", input.tablet_enabled));
+    line(3, format!("transform = {},", input.tablet_transform));
+    line(3, format!("output = {},", lua_string(&input.tablet_output)));
+    line(
+        3,
+        format!("relative_input = {},", input.tablet_relative_input),
+    );
+    line(3, format!("left_handed = {},", input.tablet_left_handed));
     line(2, "},".into());
     line(1, "},".into());
     line(1, "decoration = {".into());
@@ -136,7 +336,7 @@ pub fn render(s: &Settings) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use settings_core::{Layout, Rgb};
+    use settings_core::{InputSettings, Layout, Rgb};
 
     #[test]
     fn output_matches_expected_text() {
@@ -194,6 +394,69 @@ hl.config({
         col = {
             active_border = \"rgba(5b8cffff)\",
             inactive_border = \"rgba(444444ff)\",
+        },
+    },
+    input = {
+        kb_model = \"\",
+        kb_layout = \"us\",
+        kb_variant = \"\",
+        kb_options = \"\",
+        kb_rules = \"\",
+        kb_file = \"\",
+        numlock_by_default = false,
+        resolve_binds_by_sym = false,
+        repeat_rate = 25,
+        repeat_delay = 600,
+        sensitivity = 0.00,
+        accel_profile = \"\",
+        force_no_accel = false,
+        rotation = 0,
+        left_handed = false,
+        scroll_points = \"\",
+        scroll_method = \"\",
+        scroll_button = 0,
+        scroll_button_lock = false,
+        scroll_factor = 1.00,
+        natural_scroll = false,
+        follow_mouse = 1,
+        follow_mouse_threshold = 0.00,
+        swallow_focus_click = false,
+        focus_on_close = 0,
+        mouse_refocus = true,
+        float_switch_override_focus = 1,
+        special_fallthrough = false,
+        off_window_axis_events = 1,
+        emulate_discrete_scroll = 1,
+        follow_mouse_shrink = 0,
+        touchpad = {
+            disable_while_typing = true,
+            natural_scroll = false,
+            scroll_factor = 1.00,
+            middle_button_emulation = false,
+            tap_button_map = \"\",
+            clickfinger_behavior = false,
+            [\"tap-to-click\"] = true,
+            drag_lock = 0,
+            [\"tap-and-drag\"] = true,
+            flip_x = false,
+            flip_y = false,
+            drag_3fg = 0,
+        },
+        touchdevice = {
+            transform = 0,
+            output = \"[[Auto]]\",
+            enabled = true,
+        },
+        virtualkeyboard = {
+            share_states = 2,
+            release_pressed_on_close = false,
+        },
+        tablet = {
+            enabled = true,
+            transform = 0,
+            output = \"\",
+            relative_input = false,
+            left_handed = false,
         },
     },
     decoration = {
@@ -264,5 +527,43 @@ hl.config({
         assert!(text.contains("active_opacity = 0.10,"));
         assert!(text.contains("scale = 2.00,"));
         assert!(text.contains("rounding_power = 1,"));
+    }
+
+    #[test]
+    fn input_options_are_written_with_safe_strings() {
+        let s = Settings {
+            input: InputSettings {
+                kb_layout: "us,ru".into(),
+                kb_options: "ctrl:nocaps \"compose\" \\".into(),
+                sensitivity: -50,
+                accel_profile: "flat".into(),
+                scroll_factor: 150,
+                scroll_method: "edge".into(),
+                touchpad_tap_to_click: false,
+                touchpad_scroll_factor: 125,
+                touchpad_tap_button_map: "lmr".into(),
+                touchdevice_output: "DP-1".into(),
+                tablet_transform: 3,
+                ..InputSettings::default()
+            },
+            ..Settings::default()
+        };
+        let text = render(&s);
+        assert!(text.contains(r#"kb_layout = "us,ru","#));
+        assert!(text.contains(r#"kb_options = "ctrl:nocaps \"compose\" \\","#));
+        assert!(text.contains("sensitivity = -0.50,"));
+        assert!(text.contains(r#"accel_profile = "flat","#));
+        assert!(text.contains("scroll_factor = 1.50,"));
+        assert!(text.contains(r#"scroll_method = "edge","#));
+        assert!(text.contains(r#"["tap-to-click"] = false,"#));
+        assert!(text.contains(r#"["tap-and-drag"] = true,"#));
+        assert!(text.contains("touchpad = {"));
+        assert!(text.contains("tablet = {"));
+        // Both the mouse and touchpad multipliers are written with two decimals.
+        assert!(text.contains("scroll_factor = 1.50,"));
+        assert!(text.contains("scroll_factor = 1.25,"));
+        assert!(text.contains(r#"tap_button_map = "lmr","#));
+        assert!(text.contains(r#"output = "DP-1","#));
+        assert!(text.contains("transform = 3,"));
     }
 }
