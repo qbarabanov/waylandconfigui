@@ -1,7 +1,7 @@
 // The Appearance page: settings on the left, a live example on the right.
 // Every row has a "?" tip that explains the option in plain words.
 import { Palette, AppState } from "theme.slint";
-import { TabBar, Card, SectionLabel, SliderRow, SwitchRow, Choice, ColorEditor, Row, MiniDesktop } from "widgets.slint";
+import { TabBar, Card, SectionLabel, SliderRow, SwitchRow, Choice, ColorEditor, Row, MiniDesktop, ConnectNotice } from "widgets.slint";
 
 // Live example that reflects every setting on the page.
 export component Preview inherits VerticalLayout {
@@ -48,27 +48,7 @@ export component AppearancePage inherits VerticalLayout {
     spacing: 20px;
     alignment: start;
 
-    if !AppState.connected : Rectangle {
-        background: Palette.accent-soft;
-        border-radius: 12px;
-        VerticalLayout {
-            padding: 16px;
-            spacing: 6px;
-            Text {
-                text: @tr("" => "One-time setup: add this line to the end of your hyprland.lua");
-                color: Palette.label;
-                font-size: 14px;
-                wrap: word-wrap;
-            }
-            Text {
-                text: AppState.connect-hint;
-                color: Palette.label;
-                font-size: 14px;
-                font-family: "monospace";
-                font-weight: 600;
-            }
-        }
-    }
+    if !AppState.connected : ConnectNotice { }
 
     // Sub-tabs keep the page short: each one groups related settings.
     TabBar {

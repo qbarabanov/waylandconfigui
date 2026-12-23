@@ -695,15 +695,28 @@ export component SidebarItem inherits Rectangle {
 }
 
 // A row with a slider and its value, e.g. "Inner gaps  ----o----  8 px".
+// `hundredths` shows the whole value divided by 100 with two decimals (`150` -> `1.50`).
 export component SliderRow inherits Rectangle {
     in property <string> label;
     in property <string> help;
     in property <string> unit: "px";
     in property <float> minimum: 0;
     in property <float> maximum: 100;
+    in property <bool> hundredths: false;
     in property <bool> last: false;
     in-out property <float> value;
     height: 56px;
+    pure function value-text() -> string {
+        if !root.hundredths {
+            return "\{Math.round(root.value)} \{root.unit}";
+        }
+        let scaled = Math.round(root.value);
+        let sign = scaled < 0 ? "-" : "";
+        let mag = scaled < 0 ? -scaled : scaled;
+        let whole = Math.floor(mag / 100);
+        let frac = Math.round(Math.mod(mag, 100));
+        return "\{sign}\{whole}.\{(frac < 10 ? "0" : "")}\{frac}\{root.unit}";
+    }
     Row {
         label: root.label;
         help: root.help;
@@ -716,10 +729,10 @@ export component SliderRow inherits Rectangle {
             edited => { AppState.dirty = true; }
         }
         Text {
-            text: "\{Math.round(root.value)} \{root.unit}";
+            text: root.value-text();
             color: Palette.secondary;
             font-size: 14px;
-            width: 56px;
+            width: 76px;
             horizontal-alignment: right;
             vertical-alignment: center;
         }
@@ -777,6 +790,118 @@ export component Choice inherits Rectangle {
             TouchArea {
                 clicked => { root.second = i == 1; AppState.dirty = true; }
             }
+        }
+    }
+}
+
+// Choice with any number of options: a row with a label, an optional help tip
+// and a segmented control. `current` is the index of the selected option.
+export component ChoiceRow inherits Rectangle {
+    in property <string> label;
+    in property <string> help;
+    in property <[string]> items;
+    in property <bool> last: false;
+    in-out property <int> current: 0;
+    height: 56px;
+    Row {
+        label: root.label;
+        help: root.help;
+        last: root.last;
+        Rectangle { horizontal-stretch: 1; }
+        HorizontalLayout {
+            alignment: end;
+            spacing: 0px;
+            for t[i] in root.items : Rectangle {
+                width: Math.max(44px, tx.preferred-width + 20px);
+                height: 32px;
+                border-radius: 6px;
+                background: i == root.current ? Palette.accent : Palette.button;
+                border-width: 1px;
+                border-color: i == root.current ? Palette.accent : Palette.control-border;
+                accessible-role: button;
+                accessible-label: t;
+                accessible-action-default => { root.current = i; AppState.dirty = true; }
+                tx := Text {
+                    x: 10px;
+                    text: t;
+                    color: i == root.current ? Palette.on-accent : Palette.label;
+                    font-size: 13px;
+                    vertical-alignment: center;
+                    height: parent.height;
+                }
+                TouchArea {
+                    clicked => { root.current = i; AppState.dirty = true; }
+                }
+            }
+        }
+    }
+}
+
+// One line of free text: a row with a label, an optional help tip and a text field.
+// The placeholder is shown while the field is empty and not focused.
+export component TextFieldRow inherits Rectangle {
+    in property <string> label;
+    in property <string> help;
+    in property <string> placeholder;
+    in property <bool> last: false;
+    in-out property <string> value;
+    height: 56px;
+    Row {
+        label: root.label;
+        help: root.help;
+        last: root.last;
+        Rectangle {
+            width: 280px;
+            height: 32px;
+            background: Palette.card;
+            border-radius: 6px;
+            border-width: 1px;
+            border-color: input.has-focus ? Palette.accent : Palette.control-border;
+            clip: true;
+            input := TextInput {
+                x: 10px;
+                y: (parent.height - self.height) / 2;
+                width: parent.width - 20px;
+                height: 24px;
+                text <=> root.value;
+                color: Palette.label;
+                font-size: 14px;
+                vertical-alignment: center;
+                selection-background-color: Palette.accent;
+                selection-foreground-color: Palette.on-accent;
+                edited => { AppState.dirty = true; }
+            }
+            if root.value == "" && !input.has-focus : Text {
+                x: 10px;
+                y: (parent.height - self.height) / 2;
+                text: root.placeholder;
+                color: Palette.secondary;
+                font-size: 14px;
+                vertical-alignment: center;
+            }
+        }
+    }
+}
+
+// Shown at the top of settings pages until the one-time include line is added.
+export component ConnectNotice inherits Rectangle {
+    background: Palette.accent-soft;
+    border-radius: 12px;
+    VerticalLayout {
+        padding: 16px;
+        spacing: 6px;
+        Text {
+            text: @tr("" => "One-time setup: add this line to the end of your hyprland.lua");
+            color: Palette.label;
+            font-size: 14px;
+            wrap: word-wrap;
+        }
+        Text {
+            text: AppState.connect-hint;
+            color: Palette.label;
+            font-size: 14px;
+            font-family: "monospace";
+            font-weight: 600;
         }
     }
 }
