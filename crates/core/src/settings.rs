@@ -120,15 +120,15 @@ pub struct Settings {
 impl Settings {
     pub const MAX_GAPS_IN: u32 = 40;
     pub const MAX_GAPS_OUT: u32 = 60;
-    pub const MAX_BORDER: u32 = 10;
-    pub const MAX_ROUNDING: u32 = 30;
+    pub const MAX_BORDER: u32 = 20;
+    pub const MAX_ROUNDING: u32 = 100;
     /// Lower limit that keeps windows from becoming invisible.
     pub const MIN_OPACITY: u32 = 10;
-    pub const MAX_GAPS_WORKSPACES: u32 = 60;
-    pub const MAX_GRAB_AREA: u32 = 30;
-    pub const MAX_BLUR_SIZE: u32 = 20;
-    pub const MAX_BLUR_PASSES: u32 = 8;
-    pub const MAX_SHADOW_RANGE: u32 = 60;
+    pub const MAX_GAPS_WORKSPACES: u32 = 100;
+    pub const MAX_GRAB_AREA: u32 = 100;
+    pub const MAX_BLUR_SIZE: u32 = 100;
+    pub const MAX_BLUR_PASSES: u32 = 10;
+    pub const MAX_SHADOW_RANGE: u32 = 100;
 
     /// Returns a copy with every number forced into its allowed range.
     #[must_use]
@@ -145,8 +145,8 @@ impl Settings {
             extend_border_grab_area: self.extend_border_grab_area.min(Self::MAX_GRAB_AREA),
             fullscreen_opacity: self.fullscreen_opacity.clamp(Self::MIN_OPACITY, 100),
             dim_around: self.dim_around.min(100),
-            blur_size: self.blur_size.clamp(1, Self::MAX_BLUR_SIZE),
-            blur_passes: self.blur_passes.clamp(1, Self::MAX_BLUR_PASSES),
+            blur_size: self.blur_size.min(Self::MAX_BLUR_SIZE),
+            blur_passes: self.blur_passes.min(Self::MAX_BLUR_PASSES),
             shadow_range: self.shadow_range.min(Self::MAX_SHADOW_RANGE),
             shadow_power: self.shadow_power.clamp(1, 4),
             ..self.clone()
@@ -229,7 +229,7 @@ mod tests {
             ..Settings::default()
         };
         let c = s.clamped();
-        assert_eq!(c.blur_size, 1);
+        assert_eq!(c.blur_size, 0);
         assert_eq!(c.blur_passes, Settings::MAX_BLUR_PASSES);
         assert_eq!(c.shadow_power, 4);
         assert_eq!(c.gaps_in, Settings::MAX_GAPS_IN);
@@ -239,6 +239,17 @@ mod tests {
         assert_eq!(c.active_opacity, Settings::MIN_OPACITY);
         assert_eq!(c.inactive_opacity, 100);
         assert_eq!(c.dim_strength, 100);
+    }
+
+    #[test]
+    fn limits_cover_hyprland_057_ranges() {
+        assert_eq!(Settings::MAX_BORDER, 20);
+        assert_eq!(Settings::MAX_ROUNDING, 100);
+        assert_eq!(Settings::MAX_GAPS_WORKSPACES, 100);
+        assert_eq!(Settings::MAX_GRAB_AREA, 100);
+        assert_eq!(Settings::MAX_BLUR_SIZE, 100);
+        assert_eq!(Settings::MAX_BLUR_PASSES, 10);
+        assert_eq!(Settings::MAX_SHADOW_RANGE, 100);
     }
 
     #[test]
