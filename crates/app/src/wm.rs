@@ -130,7 +130,10 @@ mod tests {
 
     #[test]
     fn hyprland_session_is_running() {
-        let d = detect(&[("HYPRLAND_INSTANCE_SIGNATURE", "_1")], &["Hyprland", "hyprctl"]);
+        let d = detect(
+            &[("HYPRLAND_INSTANCE_SIGNATURE", "_1")],
+            &["Hyprland", "hyprctl"],
+        );
         assert_eq!(d.running, Some("Hyprland"));
         assert_eq!(d.installed, vec!["Hyprland"]);
         assert!(d.supports_target("Hyprland"));
