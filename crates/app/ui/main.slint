@@ -50,7 +50,7 @@ export component MainWindow inherits Window {
                 SidebarItem { text: @tr("" => "Keybindings"); }
                 SidebarItem { text: @tr("" => "Monitors"); }
                 SidebarItem { text: @tr("" => "About"); }
-                // Pushes the session badge into the bottom-left corner.
+                // Pushes the session and status dock into the bottom-left corner.
                 Rectangle { vertical-stretch: 1; }
                 Rectangle {
                     background: Palette.card;
@@ -93,6 +93,33 @@ export component MainWindow inherits Window {
                             color: Palette.label;
                             font-size: 11px;
                             font-weight: 600;
+                        }
+                        Rectangle {
+                            height: 1px;
+                            background: Palette.separator;
+                        }
+                        HorizontalLayout {
+                            spacing: 6px;
+                            Rectangle {
+                                y: (parent.height - self.height) / 2;
+                                width: 6px;
+                                height: 6px;
+                                border-radius: 3px;
+                                background: AppState.connected ? Palette.ok : Palette.danger;
+                            }
+                            Text {
+                                text: AppState.connected ? @tr("" => "{} · connected", AppState.compositor) : @tr("" => "{} · not connected", AppState.compositor);
+                                color: Palette.secondary;
+                                font-size: 11px;
+                                wrap: word-wrap;
+                                horizontal-stretch: 1;
+                            }
+                        }
+                        if AppState.status != "" : Text {
+                            text: AppState.status;
+                            color: AppState.status-error ? Palette.danger : Palette.secondary;
+                            font-size: 11px;
+                            wrap: word-wrap;
                         }
                     }
                 }
@@ -200,6 +227,8 @@ export component MainWindow inherits Window {
                 }
             }
 
+            // The current compositor and connection state live in the sidebar
+            // dock (bottom-left); the footer only carries the apply actions.
             if AppState.page == 0 : Rectangle {
                 height: 72px;
                 background: Palette.sidebar;
@@ -207,39 +236,7 @@ export component MainWindow inherits Window {
                     padding-left: 32px;
                     padding-right: 32px;
                     spacing: 12px;
-                    Rectangle {
-                        width: 8px;
-                        Rectangle {
-                            y: (parent.height - self.height) / 2;
-                            width: 8px;
-                            height: 8px;
-                            border-radius: 4px;
-                            background: AppState.connected ? Palette.ok : Palette.danger;
-                        }
-                    }
-                    Text {
-                        text: AppState.connected ? @tr("" => "{} · connected", AppState.compositor) : @tr("" => "{} · not connected", AppState.compositor);
-                        color: Palette.secondary;
-                        font-size: 13px;
-                        vertical-alignment: center;
-                    }
-                    Rectangle {
-                        width: 1px;
-                        Rectangle {
-                            y: (parent.height - self.height) / 2;
-                            width: 1px;
-                            height: 18px;
-                            background: Palette.control-border;
-                        }
-                    }
-                    Text {
-                        text: AppState.status;
-                        color: AppState.status-error ? Palette.danger : Palette.secondary;
-                        font-size: 14px;
-                        vertical-alignment: center;
-                        horizontal-stretch: 1;
-                        overflow: elide;
-                    }
+                    Rectangle { horizontal-stretch: 1; }
                     Rectangle {
                         width: 104px;
                         Button {
