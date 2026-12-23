@@ -8,7 +8,7 @@ description = "Graphical settings app for Wayland compositors (Hyprland first)"
 
 [dependencies]
 settings-core = { path = "../core" }
-hyprland-backend = { path = "../hyprland" }
+hyprland-backend = { path = "../backends/hyprland" }
 # Software renderer: no GPU needed, ~0% CPU while idle, works in virtual machines.
 ureq = { version = "2", default-features = false, features = ["tls"] }
 slint = { version = "1", default-features = false, features = ["std", "backend-winit", "backend-winit-wayland", "renderer-software", "compat-1-2"] }

@@ -7,5 +7,5 @@ license.workspace = true
 description = "Hyprland backend for WaylandConfiGui (Lua config, 0.57+)"
 
 [dependencies]
-settings-core = { path = "../core" }
+settings-core = { path = "../../core" }
 serde_json.workspace = true
