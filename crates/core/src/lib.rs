@@ -11,12 +11,14 @@
 
 mod backend;
 mod error;
+mod input;
 mod settings;
 mod storage;
 mod store;
 
 pub use backend::{Backend, Feature};
 pub use error::{Error, Result};
+pub use input::{InputSettings, ACCEL_PROFILES, SCROLL_METHODS, TAP_BUTTON_MAPS};
 pub use settings::{Layout, Prefs, Rgb, Settings};
 pub use storage::{atomic_write, config_dir, load_prefs, load_settings, save_prefs, save_settings};
 pub use store::{parse_index, StoreEntry};

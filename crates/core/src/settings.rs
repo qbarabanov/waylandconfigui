@@ -1,5 +1,7 @@
 use serde::{Deserialize, Serialize};
 
+use crate::InputSettings;
+
 /// An sRGB colour.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Rgb {
@@ -153,6 +155,10 @@ pub struct Settings {
     pub disable_hyprland_logo: bool,
     /// Hide the random splash text on the wallpaper.
     pub disable_splash_rendering: bool,
+
+    // --- input (keyboard, mouse, touchpad, devices) ---
+    /// Hyprland `input:*` options, grouped separately from window appearance.
+    pub input: InputSettings,
 }
 
 impl Settings {
@@ -207,6 +213,7 @@ impl Settings {
             motion_blur_samples: self
                 .motion_blur_samples
                 .clamp(1, Self::MAX_MOTION_BLUR_SAMPLES),
+            input: self.input.clamped(),
             ..self.clone()
         }
     }
@@ -264,6 +271,7 @@ impl Default for Settings {
             vfr: true,
             disable_hyprland_logo: false,
             disable_splash_rendering: false,
+            input: InputSettings::default(),
         }
     }
 }
@@ -378,5 +386,16 @@ mod tests {
         assert_eq!(Layout::parse(" Master "), Some(Layout::Master));
         assert_eq!(Layout::parse("scrolling"), None);
         assert_eq!(Layout::Dwindle.as_str(), "dwindle");
+    }
+
+    #[test]
+    fn older_settings_files_get_default_input() {
+        let old = r#"
+gaps_in = 9
+border_size = 2
+"#;
+        let s: Settings = toml::from_str(old).expect("old settings must still load");
+        assert_eq!(s.gaps_in, 9);
+        assert_eq!(s.input, InputSettings::default());
     }
 }
