@@ -85,6 +85,11 @@ export global AppState {
     in property <string> connect-hint;
     in-out property <bool> connected: true;
 
+    // Compositor detection, filled at startup by src/wm.rs.
+    in property <string> running-wm: "";
+    in property <string> installed-wms: "";
+    in property <bool> wm-supported: true;
+
     // Windows
     in-out property <float> gaps-in: 5;
     in-out property <float> gaps-out: 20;
