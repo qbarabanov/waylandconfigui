@@ -1,1 +1,34 @@
-/target
+# ---------------------------------------------------------------------------
+# WaylandConfiGui
+# Rust workspace (crates/core, crates/hyprland, crates/app) with Slint UI.
+#
+# Intentionally tracked: Cargo.toml, Cargo.lock, .github/, docs/, scripts/,
+# all *.slint sources, build.rs and translation files.
+# ---------------------------------------------------------------------------
+
+# Rust build output
+/target/
+
+# Rust backup files (pattern matches at any depth, incl. **/*.rs.bk)
+*.rs.bk
+
+# Profiling and coverage artifacts
+*.profraw
+*.profdata
+lcov.info
+
+# Slint-generated Rust code emitted next to sources by some tooling;
+# *.slint sources themselves are never ignored.
+*.slint.rs
+
+# Editors and IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS metadata
+.DS_Store
+Thumbs.db
+Desktop.ini
