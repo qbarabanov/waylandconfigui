@@ -148,7 +148,7 @@ impl InputSettings {
             sensitivity: self
                 .sensitivity
                 .clamp(Self::MIN_SENSITIVITY, Self::MAX_SENSITIVITY),
-            accel_profile: clean_choice(&self.accel_profile, ACCEL_PROFILES),
+            accel_profile: clean_accel_profile(&self.accel_profile),
             rotation: self.rotation.min(Self::MAX_ROTATION),
             scroll_points: clean_text(&self.scroll_points),
             scroll_method: clean_choice(&self.scroll_method, SCROLL_METHODS),
@@ -262,6 +262,17 @@ fn clean_choice(value: &str, allowed: &[&str]) -> String {
     }
 }
 
+/// Hyprland accepts any value starting with `custom` for `accel_profile`
+/// (`strChoice` uses `"custom*"`); normalise that prefix to the plain choice.
+fn clean_accel_profile(value: &str) -> String {
+    let clean = clean_text(value);
+    if clean.starts_with("custom") {
+        "custom".to_owned()
+    } else {
+        clean_choice(&clean, ACCEL_PROFILES)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -363,6 +374,15 @@ mod tests {
         assert_eq!(high.accel_profile, "flat");
         assert_eq!(high.scroll_method, "no_scroll");
         assert_eq!(high.touchpad_tap_button_map, "lmr");
+
+        // Hyprland's "custom*" prefix stays on the Custom profile instead of
+        // being wiped to Automatic.
+        let custom = InputSettings {
+            accel_profile: "custom 0.0 0.5 1.0".into(),
+            ..InputSettings::default()
+        }
+        .clamped();
+        assert_eq!(custom.accel_profile, "custom");
     }
 
     #[test]
