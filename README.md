@@ -1,15 +1,6 @@
 # WaylandConfiGui
 
 A small, fast graphical settings app for Wayland compositors, written in Rust.
-**Hyprland** first, **niri** next.
-
-> **Status: early development (v0.1).** Appearance, Input and the Community store work with Hyprland.
-
-| Light | Dark |
-|---|---|
-| ![Light theme](docs/screenshot-light.png) | ![Dark theme](docs/screenshot-dark.png) |
-
-![Community store](docs/screenshot-store.png)
 
 ## Features
 
@@ -53,15 +44,6 @@ require("hypr.waylandconfigui")
 
 To undo everything, remove that line.
 
-## Trying it without Hyprland
-
-```bash
-./target/release/waylandconfigui --dry-run
-```
-
-`--dry-run` does not call `hyprctl`; the generated Lua file is written to
-`~/.config/waylandconfigui/dry-run/`.
-
 ## How it works
 
 1. Current values are read with `hyprctl -j getoption`.
@@ -71,40 +53,25 @@ To undo everything, remove that line.
 
 ## Project layout
 
-```
-crates/core       settings model, Backend trait, storage (no Hyprland, no GUI)
-crates/hyprland   Hyprland backend: hyprctl, parsing, Lua generation, safe apply
-crates/app        Slint user interface
-  ui/theme.slint        colours and shared state
-  ui/widgets.slint      reusable controls
-  ui/appearance.slint   the Appearance page and the preview
-  ui/input.slint        the Input page (keyboard, pointer, touchpad, devices)
-  ui/store.slint        the community store overlay (cards and details)
-  ui/main.slint         the window
-  src/bridge.rs         connects the window to the backend
-  src/store.rs          downloads the store index (with bundled fallback)
-  lang/ru/              Russian translation (.po)
+```text
+crates/
+├── core/       settings model, Backend trait, storage (no Hyprland, no GUI)
+├── hyprland/   Hyprland backend: hyprctl, parsing, Lua generation, safe apply
+└── app/        Slint user interface
+    ├── ui/
+    │   ├── theme.slint        colours and shared state
+    │   ├── widgets.slint      reusable controls
+    │   ├── appearance.slint   the Appearance page and the preview
+    │   ├── input.slint        the Input page (keyboard, pointer, touchpad, devices)
+    │   ├── store.slint        the community store overlay (cards and details)
+    │   └── main.slint         the window
+    ├── src/
+    │   ├── bridge.rs          connects the window to the backend
+    │   └── store.rs           downloads the store index (with bundled fallback)
+    └── lang/ru/               Russian translation (.po)
 ```
 
 Adding a compositor means adding a new backend crate that implements `Backend`.
-
-## Community store
-
-The store is a plain git repository with an `index.toml`; see [docs/store.md](docs/store.md).
-Entries are data only (numbers, colours, switches), never code, so a downloaded config cannot run anything.
-Set `WCG_STORE_URL` to use another index.
-
-See [docs/architecture.md](docs/architecture.md) for how the code is organised and how to add a setting or a compositor.
-
-## Roadmap
-
-- [x] Appearance page for Hyprland
-- [x] Input settings (keyboard, pointer, touchpad, devices)
-- [x] Community store (read-only), English and Russian UI
-- [ ] Publishing your own config from the app
-- [ ] Keybinding editor with conflict detection
-- [ ] niri backend
-- [ ] Packages (AUR)
 
 ## Development
 
