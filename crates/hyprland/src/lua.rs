@@ -39,10 +39,6 @@ pub fn render(s: &Settings) -> String {
         2,
         format!("hover_icon_on_border = {},", s.hover_icon_on_border),
     );
-    line(
-        2,
-        format!("no_border_on_floating = {},", s.no_border_on_floating),
-    );
     line(2, format!("allow_tearing = {},", s.allow_tearing));
     line(2, format!("layout = \"{}\",", s.layout.as_str()));
     line(2, "col = {".into());
@@ -142,7 +138,6 @@ hl.config({
         resize_on_border = true,
         extend_border_grab_area = 15,
         hover_icon_on_border = true,
-        no_border_on_floating = false,
         allow_tearing = false,
         layout = \"master\",
         col = {

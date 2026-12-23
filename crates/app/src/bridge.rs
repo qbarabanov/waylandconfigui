@@ -34,7 +34,6 @@ pub fn push(ui: &MainWindow, s: &Settings) {
     st.set_gaps_workspaces(s.gaps_workspaces as f32);
     st.set_grab_area(s.extend_border_grab_area as f32);
     st.set_hover_icon(s.hover_icon_on_border);
-    st.set_no_border_floating(s.no_border_on_floating);
     st.set_allow_tearing(s.allow_tearing);
     st.set_fullscreen_opacity(s.fullscreen_opacity as f32);
     st.set_dim_around(s.dim_around as f32);
@@ -87,7 +86,6 @@ pub fn pull(ui: &MainWindow) -> Settings {
         gaps_workspaces: whole(st.get_gaps_workspaces()),
         extend_border_grab_area: whole(st.get_grab_area()),
         hover_icon_on_border: st.get_hover_icon(),
-        no_border_on_floating: st.get_no_border_floating(),
         allow_tearing: st.get_allow_tearing(),
         fullscreen_opacity: whole(st.get_fullscreen_opacity()),
         dim_around: whole(st.get_dim_around()),

@@ -122,7 +122,6 @@ impl<R: Runner> Backend for HyprlandBackend<R> {
                 d.extend_border_grab_area,
             ),
             hover_icon_on_border: flag("general:hover_icon_on_border", d.hover_icon_on_border),
-            no_border_on_floating: flag("general:no_border_on_floating", d.no_border_on_floating),
             allow_tearing: flag("general:allow_tearing", d.allow_tearing),
             fullscreen_opacity: pct("decoration:fullscreen_opacity", d.fullscreen_opacity),
             dim_around: pct("decoration:dim_around", d.dim_around),

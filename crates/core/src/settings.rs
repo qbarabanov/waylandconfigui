@@ -89,8 +89,6 @@ pub struct Settings {
     pub extend_border_grab_area: u32,
     /// Show a resize cursor over the border (needs `resize_on_border`).
     pub hover_icon_on_border: bool,
-    /// Do not draw borders on floating windows.
-    pub no_border_on_floating: bool,
     /// Let games skip vsync (also needs a window rule in the user's config).
     pub allow_tearing: bool,
 
@@ -178,7 +176,6 @@ impl Default for Settings {
             gaps_workspaces: 0,
             extend_border_grab_area: 15,
             hover_icon_on_border: true,
-            no_border_on_floating: false,
             allow_tearing: false,
             fullscreen_opacity: 100,
             dim_around: 40,
