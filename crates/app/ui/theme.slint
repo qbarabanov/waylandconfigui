@@ -162,6 +162,78 @@ export global AppState {
     in-out property <bool> no-logo: false;
     in-out property <bool> no-splash: false;
 
+    // Input (Hyprland input:* options). Whole numbers match settings-core;
+    // fractional options are stored in hundredths (100 = 1.00).
+    // Keyboard
+    in-out property <string> input-kb-model: "";
+    in-out property <string> input-kb-layout: "us";
+    in-out property <string> input-kb-variant: "";
+    in-out property <string> input-kb-options: "";
+    in-out property <string> input-kb-rules: "";
+    in-out property <string> input-kb-file: "";
+    in-out property <bool> input-numlock-by-default: false;
+    in-out property <bool> input-resolve-binds-by-sym: false;
+    in-out property <float> input-repeat-rate: 25;
+    in-out property <float> input-repeat-delay: 600;
+
+    // Pointer
+    in-out property <float> input-sensitivity: 0;
+    // Index in [Automatic, Adaptive, Flat, Custom].
+    in-out property <int> input-accel-profile: 0;
+    in-out property <bool> input-force-no-accel: false;
+    in-out property <float> input-rotation: 0;
+    in-out property <bool> input-left-handed: false;
+    in-out property <string> input-scroll-points: "";
+    // Index in [Automatic, Two-finger, Edge, On button down, No scroll].
+    in-out property <int> input-scroll-method: 0;
+    in-out property <float> input-scroll-button: 0;
+    in-out property <bool> input-scroll-button-lock: false;
+    in-out property <float> input-scroll-factor: 100;
+    in-out property <bool> input-natural-scroll: false;
+
+    // Focus and window switching
+    in-out property <int> input-follow-mouse: 1;
+    in-out property <float> input-follow-mouse-threshold: 0;
+    in-out property <bool> input-swallow-focus-click: false;
+    in-out property <int> input-focus-on-close: 0;
+    in-out property <bool> input-mouse-refocus: true;
+    in-out property <int> input-float-switch-override-focus: 1;
+    in-out property <bool> input-special-fallthrough: false;
+    in-out property <int> input-off-window-axis-events: 1;
+    in-out property <int> input-emulate-discrete-scroll: 1;
+    in-out property <float> input-follow-mouse-shrink: 0;
+
+    // Touchpad
+    in-out property <bool> input-touchpad-disable-while-typing: true;
+    in-out property <bool> input-touchpad-natural-scroll: false;
+    in-out property <float> input-touchpad-scroll-factor: 100;
+    in-out property <bool> input-touchpad-middle-button-emulation: false;
+    // Index in [Automatic, Left-Right-Middle, Left-Middle-Right].
+    in-out property <int> input-touchpad-tap-button-map: 0;
+    in-out property <bool> input-touchpad-clickfinger-behavior: false;
+    in-out property <bool> input-touchpad-tap-to-click: true;
+    in-out property <int> input-touchpad-drag-lock: 0;
+    in-out property <bool> input-touchpad-tap-and-drag: true;
+    in-out property <bool> input-touchpad-flip-x: false;
+    in-out property <bool> input-touchpad-flip-y: false;
+    in-out property <int> input-touchpad-drag-3fg: 0;
+
+    // Touchscreen
+    in-out property <int> input-touchdevice-transform: 0;
+    in-out property <string> input-touchdevice-output: "[[Auto]]";
+    in-out property <bool> input-touchdevice-enabled: true;
+
+    // Virtual keyboard
+    in-out property <int> input-virtualkeyboard-share-states: 2;
+    in-out property <bool> input-virtualkeyboard-release-pressed-on-close: false;
+
+    // Graphics tablet
+    in-out property <bool> input-tablet-enabled: true;
+    in-out property <int> input-tablet-transform: 0;
+    in-out property <string> input-tablet-output: "";
+    in-out property <bool> input-tablet-left-handed: false;
+    in-out property <bool> input-tablet-relative-input: false;
+
     // The part of the state that the miniature desktop draws.
     out property <Look> look: {
         gaps-in: gaps-in,
@@ -198,9 +270,11 @@ export global AppState {
 
     // Selected sub-tab of the Appearance page (0 Windows, 1 Colours, 2 Effects, 3 Performance).
     in-out property <int> appearance-tab: 0;
+    // Selected sub-tab of the Input page (0 Keyboard, 1 Mouse, 2 Touchpad, 3 Devices).
+    in-out property <int> input-tab: 0;
 
     // Community store
-    // Current page: 0 Appearance, 1 Community.
+    // Current page: 0 Appearance, 1 Community, 2 Input.
     in-out property <int> page: 0;
     // Index of the opened card, -1 shows the list.
     in-out property <int> store-selected: -1;
