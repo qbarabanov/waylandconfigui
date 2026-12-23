@@ -7,12 +7,37 @@ import { TabBar, Card, SectionLabel, SliderRow, SwitchRow, Choice, ColorEditor, 
 export component Preview inherits VerticalLayout {
     spacing: 8px;
     SectionLabel { text: @tr("" => "PREVIEW"); }
-    MiniDesktop { height: 260px; look: AppState.look; }
+    MiniDesktop { height: 280px; detailed: true; look: AppState.look; }
     Text {
-        text: @tr("" => "Blur {} · Shadows {} · Animations {}", AppState.blur ? @tr("" => "on") : @tr("" => "off"), AppState.shadow ? @tr("" => "on") : @tr("" => "off"), AppState.animations ? @tr("" => "on") : @tr("" => "off"));
+        text: @tr("" => "Gaps {} / {} · Float {} · Rounding {} px", Math.round(AppState.gaps-in), Math.round(AppState.gaps-out), Math.round(AppState.float-gaps), Math.round(AppState.rounding));
         color: Palette.secondary;
         font-size: 13px;
         wrap: word-wrap;
+    }
+    Text {
+        text: @tr("" => "Opacity {} / {}% · Border {} px", Math.round(AppState.active-opacity), Math.round(AppState.inactive-opacity), Math.round(AppState.border-size));
+        color: Palette.secondary;
+        font-size: 13px;
+        wrap: word-wrap;
+    }
+    Text {
+        text: @tr("" => "Blur {} · Shadows {} · Glow {} · Animations {}", AppState.blur ? @tr("" => "on") : @tr("" => "off"), AppState.shadow ? @tr("" => "on") : @tr("" => "off"), AppState.glow ? @tr("" => "on") : @tr("" => "off"), AppState.animations ? @tr("" => "on") : @tr("" => "off"));
+        color: Palette.secondary;
+        font-size: 13px;
+        wrap: word-wrap;
+    }
+    HorizontalLayout {
+        spacing: 6px;
+        Rectangle { y: (parent.height - self.height) / 2; width: 16px; height: 16px; border-radius: 4px; background: AppState.active-color; border-width: 1px; border-color: Palette.control-border; }
+        Rectangle { y: (parent.height - self.height) / 2; width: 16px; height: 16px; border-radius: 4px; background: AppState.inactive-color; border-width: 1px; border-color: Palette.control-border; }
+        Rectangle { y: (parent.height - self.height) / 2; width: 16px; height: 16px; border-radius: 4px; background: AppState.shadow-color; border-width: 1px; border-color: Palette.control-border; }
+        Rectangle { y: (parent.height - self.height) / 2; width: 16px; height: 16px; border-radius: 4px; background: AppState.glow-color; border-width: 1px; border-color: Palette.control-border; }
+        Text {
+            text: @tr("" => "Borders · shadow · glow");
+            color: Palette.secondary;
+            font-size: 12px;
+            vertical-alignment: center;
+        }
     }
 }
 
