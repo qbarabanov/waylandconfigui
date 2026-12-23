@@ -29,6 +29,20 @@ pub fn int_option(json: &str) -> Option<u32> {
     u32::try_from(n).ok()
 }
 
+/// Floating-point options (`float`, or an integer reply). Used for sensitivity
+/// and scroll multipliers, which are not percentages.
+pub fn float_option(json: &str) -> Option<f64> {
+    let v: Value = serde_json::from_str(json).ok()?;
+    let f = if let Some(f) = v.get("float").and_then(Value::as_f64) {
+        f
+    } else if let Some(i) = v.get("int").and_then(Value::as_i64) {
+        i as f64
+    } else {
+        first_token(&v)?.parse::<f64>().ok()?
+    };
+    f.is_finite().then_some(f)
+}
+
 /// Opacity-like float options (0.0-1.0) as whole percents.
 pub fn percent_option(json: &str) -> Option<u32> {
     let v: Value = serde_json::from_str(json).ok()?;
@@ -56,10 +70,14 @@ pub fn bool_option(json: &str) -> Option<bool> {
     first_token(&v)?.parse::<i64>().ok().map(|n| n != 0)
 }
 
-/// String options such as `general:layout`.
+/// String options such as `general:layout` or `input:kb_options`.
+/// The whole value is kept: keyboard options may contain spaces between entries.
 pub fn str_option(json: &str) -> Option<String> {
     let v: Value = serde_json::from_str(json).ok()?;
-    first_token(&v).map(str::to_owned)
+    ["str", "custom"]
+        .iter()
+        .find_map(|k| v.get(*k).and_then(Value::as_str))
+        .map(str::to_owned)
 }
 
 /// Colour options: `gradient` in Hyprland 0.57+, `custom` or an integer in
@@ -117,6 +135,16 @@ mod tests {
         assert_eq!(bool_option(r#"{"int":0}"#), Some(false));
         assert_eq!(bool_option("{}"), None);
         assert_eq!(str_option(r#"{"str":"master"}"#).as_deref(), Some("master"));
+        assert_eq!(
+            str_option(r#"{"str":"ctrl:nocaps compose:ralt"}"#).as_deref(),
+            Some("ctrl:nocaps compose:ralt")
+        );
+        assert_eq!(str_option(r#"{"str":""}"#).as_deref(), Some(""));
+        assert_eq!(float_option(r#"{"float":-0.35}"#), Some(-0.35));
+        assert_eq!(float_option(r#"{"int":2}"#), Some(2.0));
+        assert_eq!(float_option(r#"{"float":1.0}"#), Some(1.0));
+        assert_eq!(float_option("{}"), None);
+        assert_eq!(float_option("not json"), None);
     }
 
     #[test]
