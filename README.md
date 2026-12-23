@@ -3,7 +3,7 @@
 A small, fast graphical settings app for Wayland compositors, written in Rust.
 **Hyprland** first, **niri** next.
 
-> **Status: early development (v0.1).** Only the *Appearance* page works.
+> **Status: early development (v0.1).** Appearance, Input and the Community store work with Hyprland.
 
 | Light | Dark |
 |---|---|
@@ -13,7 +13,8 @@ A small, fast graphical settings app for Wayland compositors, written in Rust.
 
 ## Features
 
-- About 40 Hyprland options: gaps (inner, outer, workspace), border size and behaviour, rounding, layout, opacity, dimming, blur (size, passes, X-ray), shadows, animations, VRR/tearing and more
+- Appearance options: gaps (inner, outer, workspace), border size and behaviour, rounding, layout, opacity, dimming, blur (size, passes, X-ray), shadows, animations, VRR/tearing and more
+- Input options: keyboard layout and repeat, pointer sensitivity and acceleration, scroll and focus behaviour, touchpad gestures, touchscreen and tablet mapping
 - A "?" tip next to every option explains it in plain words
 - Full RGB colour editor for active and inactive borders, with presets
 - Active / inactive opacity, dimming of inactive windows
@@ -77,6 +78,7 @@ crates/app        Slint user interface
   ui/theme.slint        colours and shared state
   ui/widgets.slint      reusable controls
   ui/appearance.slint   the Appearance page and the preview
+  ui/input.slint        the Input page (keyboard, pointer, touchpad, devices)
   ui/store.slint        the community store overlay (cards and details)
   ui/main.slint         the window
   src/bridge.rs         connects the window to the backend
@@ -97,9 +99,9 @@ See [docs/architecture.md](docs/architecture.md) for how the code is organised a
 ## Roadmap
 
 - [x] Appearance page for Hyprland
+- [x] Input settings (keyboard, pointer, touchpad, devices)
 - [x] Community store (read-only), English and Russian UI
 - [ ] Publishing your own config from the app
-- [ ] Input settings (keyboard, mouse, touchpad)
 - [ ] Keybinding editor with conflict detection
 - [ ] niri backend
 - [ ] Packages (AUR)
