@@ -89,8 +89,10 @@ pub fn render(s: &Settings) -> String {
     line(2, "},".into());
     line(1, "},".into());
     line(1, format!("animations = {{ enabled = {} }},", s.animations));
-    line(1, "misc = {".into());
+    line(1, "debug = {".into());
     line(2, format!("vfr = {},", s.vfr));
+    line(1, "},".into());
+    line(1, "misc = {".into());
     line(
         2,
         format!("disable_hyprland_logo = {},", s.disable_hyprland_logo),
@@ -169,8 +171,10 @@ hl.config({
         },
     },
     animations = { enabled = true },
-    misc = {
+    debug = {
         vfr = true,
+    },
+    misc = {
         disable_hyprland_logo = false,
         disable_splash_rendering = false,
     },
