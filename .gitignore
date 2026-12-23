@@ -1,11 +1,3 @@
-# ---------------------------------------------------------------------------
-# WaylandConfiGui
-# Rust workspace (crates/core, crates/hyprland, crates/app) with Slint UI.
-#
-# Intentionally tracked: Cargo.toml, Cargo.lock, .github/, docs/, scripts/,
-# all *.slint sources, build.rs and translation files.
-# ---------------------------------------------------------------------------
-
 # Rust build output
 /target/
 
