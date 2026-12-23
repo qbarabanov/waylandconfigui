@@ -25,7 +25,7 @@ A small, fast graphical settings app for Wayland compositors, written in Rust.
 ## Install
 
 ```bash
-git clone https://github.com/USERNAME/WaylandConfiGui.git
+git clone https://github.com/qbarabanov/waylandconfigui.git
 cd WaylandConfiGui
 cargo build --release
 ./target/release/waylandconfigui
@@ -55,9 +55,10 @@ To undo everything, remove that line.
 
 ```text
 crates/
-├── core/       settings model, Backend trait, storage (no Hyprland, no GUI)
-├── hyprland/   Hyprland backend: hyprctl, parsing, Lua generation, safe apply
-└── app/        Slint user interface
+├── core/             compositor-independent settings model, Backend trait, storage
+├── backends/
+│   └── hyprland/     Hyprland backend: hyprctl, parsing, Lua generation, safe apply
+└── app/              Slint user interface
     ├── ui/
     │   ├── theme.slint        colours and shared state
     │   ├── widgets.slint      reusable controls
