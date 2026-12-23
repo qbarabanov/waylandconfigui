@@ -181,3 +181,79 @@ impl<R: Runner> Backend for HyprlandBackend<R> {
         REQUIRE_LINE.to_owned()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use settings_core::Rgb;
+
+    /// Mimics `hyprctl -j getoption` replies in Hyprland 0.57.2 shape.
+    struct Fake;
+    impl Runner for Fake {
+        fn run(&self, args: &[&str]) -> Result<String> {
+            let reply = match args {
+                ["version"] => "Hyprland 0.57.2",
+                ["-j", "getoption", name] => match *name {
+                    "general:gaps_in" => r#"{"css":"7 7 7 7"}"#,
+                    "general:gaps_out" => r#"{"css":"24 24 24 24"}"#,
+                    "general:float_gaps" => r#"{"css":"11 11 11 11"}"#,
+                    "general:border_size" => r#"{"int":3}"#,
+                    "general:col.active_border" => r#"{"gradient":"ee5b8cff 45deg"}"#,
+                    "general:col.inactive_border" => r#"{"gradient":"444444 45deg"}"#,
+                    "general:layout" => r#"{"str":"master"}"#,
+                    "general:resize_on_border" => r#"{"bool":true}"#,
+                    "general:hover_icon_on_border" => r#"{"bool":false}"#,
+                    "general:allow_tearing" => r#"{"bool":true}"#,
+                    "decoration:rounding_power" => r#"{"float":3.00}"#,
+                    "decoration:shadow:enabled" => r#"{"bool":false}"#,
+                    "decoration:shadow:scale" => r#"{"float":0.75}"#,
+                    "decoration:blur:enabled" => r#"{"bool":true}"#,
+                    "decoration:blur:size" => r#"{"int":12}"#,
+                    "decoration:blur:vibrancy" => r#"{"float":0.30}"#,
+                    "decoration:dim_modal" => r#"{"bool":false}"#,
+                    "decoration:glow:color" => r#"{"gradient":"eeff0000 0deg"}"#,
+                    "decoration:motion_blur:samples" => r#"{"int":12}"#,
+                    "animations:enabled" => r#"{"bool":false}"#,
+                    "animations:workspace_wraparound" => r#"{"bool":true}"#,
+                    "debug:vfr" => r#"{"bool":false}"#,
+                    "misc:disable_hyprland_logo" => r#"{"bool":true}"#,
+                    _ => "no such option",
+                },
+                _ => return Err(settings_core::Error::Command("unexpected call".into())),
+            };
+            Ok(reply.to_owned())
+        }
+    }
+
+    #[test]
+    fn read_current_parses_hyprland_057_replies() {
+        let backend = HyprlandBackend::with_runner(Fake, PathBuf::from("unused"));
+        let s = backend.read_current().expect("read_current should succeed");
+        // CSS gaps, plain ints and floats.
+        assert_eq!(s.gaps_in, 7);
+        assert_eq!(s.gaps_out, 24);
+        assert_eq!(s.float_gaps, 11);
+        assert_eq!(s.border_size, 3);
+        assert_eq!(s.rounding_power, 3);
+        assert_eq!(s.blur_size, 12);
+        assert_eq!(s.blur_vibrancy, 30);
+        assert_eq!(s.shadow_scale, 75);
+        assert_eq!(s.motion_blur_samples, 12);
+        // Boolean flags.
+        assert!(s.resize_on_border);
+        assert!(!s.hover_icon_on_border);
+        assert!(s.allow_tearing);
+        assert!(s.blur);
+        assert!(!s.shadow);
+        assert!(!s.dim_modal);
+        assert!(!s.animations);
+        assert!(s.workspace_wraparound);
+        assert!(!s.vfr);
+        assert!(s.disable_hyprland_logo);
+        // Gradients (first colour; alpha may be dropped by Hyprland).
+        assert_eq!(s.active_border, Rgb::new(0x5b, 0x8c, 0xff));
+        assert_eq!(s.inactive_border, Rgb::new(0x44, 0x44, 0x44));
+        assert_eq!(s.glow_color, Rgb::new(0xff, 0x00, 0x00));
+        assert_eq!(s.layout, Layout::Master);
+    }
+}

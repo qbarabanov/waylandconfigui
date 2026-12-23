@@ -7,15 +7,16 @@
 use serde_json::Value;
 use settings_core::Rgb;
 
-/// First word of a `custom`/`str` value, e.g. `"5 5 5 5"` gives `"5"`.
+/// First word of a text-shaped value: `custom`/`str` in older replies,
+/// `css` (`"5 5 5 5"`) for gaps and `gradient` (`"ee33ccff 45deg"`) for colours.
 fn first_token(v: &Value) -> Option<&str> {
-    ["custom", "str"]
+    ["custom", "str", "css", "gradient"]
         .iter()
         .find_map(|k| v.get(*k).and_then(Value::as_str))
         .and_then(|s| s.split_whitespace().next())
 }
 
-/// Integer options (`int`) and CSS-gap options (`custom`: `"5 5 5 5"`).
+/// Integer options (`int`) and CSS-gap options (`css`: `"5 5 5 5"`).
 pub fn int_option(json: &str) -> Option<u32> {
     let v: Value = serde_json::from_str(json).ok()?;
     let n = if let Some(i) = v.get("int").and_then(Value::as_i64) {
@@ -43,9 +44,16 @@ pub fn percent_option(json: &str) -> Option<u32> {
     }
 }
 
-/// Boolean options (`int` 0 or 1).
+/// Boolean options: `bool` in Hyprland 0.57+, `int` 0 or 1 in older replies.
 pub fn bool_option(json: &str) -> Option<bool> {
-    int_option(json).map(|n| n != 0)
+    let v: Value = serde_json::from_str(json).ok()?;
+    if let Some(b) = v.get("bool").and_then(Value::as_bool) {
+        return Some(b);
+    }
+    if let Some(n) = v.get("int").and_then(Value::as_i64) {
+        return Some(n != 0);
+    }
+    first_token(&v)?.parse::<i64>().ok().map(|n| n != 0)
 }
 
 /// String options such as `general:layout`.
@@ -54,8 +62,9 @@ pub fn str_option(json: &str) -> Option<String> {
     first_token(&v).map(str::to_owned)
 }
 
-/// Colour options. Hyprland prints colours as `AARRGGBB` hex or as an integer;
-/// gradients start with their first colour.
+/// Colour options: `gradient` in Hyprland 0.57+, `custom` or an integer in
+/// older replies. Gradients start with their first colour. Hyprland prints
+/// `AARRGGBB` unpadded, so alpha below `0x10` (or `0x00`) shortens the token.
 pub fn color_option(json: &str) -> Option<Rgb> {
     let v: Value = serde_json::from_str(json).ok()?;
     if let Some(i) = v.get("int").and_then(Value::as_i64) {
@@ -63,11 +72,11 @@ pub fn color_option(json: &str) -> Option<Rgb> {
         return Some(Rgb::new((argb >> 16) as u8, (argb >> 8) as u8, argb as u8));
     }
     let tok = first_token(&v)?.trim_start_matches("0x");
-    if tok.len() == 8 && tok.is_ascii() {
-        Rgb::from_hex(&tok[2..])
-    } else {
-        None
+    if tok.is_empty() || tok.len() > 8 || !tok.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return None;
     }
+    let padded = format!("{tok:0>8}");
+    Rgb::from_hex(&padded[2..])
 }
 
 #[cfg(test)]
@@ -79,6 +88,10 @@ mod tests {
         assert_eq!(
             int_option(r#"{"option":"general:border_size","int":3,"set":true}"#),
             Some(3)
+        );
+        assert_eq!(
+            int_option(r#"{"option":"general:gaps_in","css":"5 5 5 5","set":true}"#),
+            Some(5)
         );
         assert_eq!(
             int_option(r#"{"option":"general:gaps_in","custom":"5 5 5 5","set":true}"#),
@@ -95,14 +108,35 @@ mod tests {
         assert_eq!(percent_option(r#"{"float":0.9}"#), Some(90));
         assert_eq!(percent_option(r#"{"int":1}"#), Some(100));
         assert_eq!(percent_option("{}"), None);
+        assert_eq!(
+            bool_option(r#"{"option":"decoration:blur:enabled","bool":true,"set":true}"#),
+            Some(true)
+        );
+        assert_eq!(bool_option(r#"{"bool":false}"#), Some(false));
         assert_eq!(bool_option(r#"{"int":1}"#), Some(true));
         assert_eq!(bool_option(r#"{"int":0}"#), Some(false));
+        assert_eq!(bool_option("{}"), None);
         assert_eq!(str_option(r#"{"str":"master"}"#).as_deref(), Some("master"));
     }
 
     #[test]
     fn colour_shapes() {
         let want = Some(Rgb::new(0x33, 0xcc, 0xff));
+        assert_eq!(
+            color_option(
+                r#"{"option":"general:col.active_border","gradient":"ee33ccff 45deg","set":true}"#
+            ),
+            want
+        );
+        assert_eq!(
+            color_option(
+                r#"{"option":"decoration:shadow:color","gradient":"ee1a1a1a 0deg","set":true}"#
+            ),
+            Some(Rgb::new(0x1a, 0x1a, 0x1a))
+        );
+        // Alpha below 0x10 makes Hyprland omit leading hex digits.
+        assert_eq!(color_option(r#"{"gradient":"33ccff 0deg"}"#), want);
+        assert_eq!(color_option(r#"{"gradient":"a33ccff 0deg"}"#), want);
         assert_eq!(
             color_option(r#"{"custom":"ee33ccff ee00ff99 45deg"}"#),
             want
@@ -111,6 +145,7 @@ mod tests {
             color_option(r#"{"int":4281584895}"#),
             Some(Rgb::new(0x33, 0xcc, 0xff))
         );
+        assert_eq!(color_option(r#"{"gradient":"zz 0deg"}"#), None);
         assert_eq!(color_option("{}"), None);
     }
 }
