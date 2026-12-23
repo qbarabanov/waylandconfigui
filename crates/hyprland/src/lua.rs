@@ -1,8 +1,8 @@
 //! Generating the Lua file that Hyprland (0.55+) loads.
 //!
-//! The output is a single `hl.config({...})` table. Only values from the
-//! clamped [`Settings`] are ever written, never free text, so the generated
-//! file cannot contain anything but numbers, booleans and fixed keywords.
+//! The output is a single `hl.config({...})` table. Numbers are clamped,
+//! choices come from fixed lists, and every string is sanitised by
+//! settings-core and quoted by [`lua_string`] before it reaches the file.
 
 use settings_core::Settings;
 
@@ -103,10 +103,14 @@ pub fn render(s: &Settings) -> String {
         2,
         format!("sensitivity = {:.2},", f64::from(input.sensitivity) / 100.0),
     );
-    line(
-        2,
-        format!("accel_profile = {},", lua_string(&input.accel_profile)),
-    );
+    // Empty choice values mean "automatic" and must not be sent to Hyprland:
+    // its Lua validators reject an empty string for these options.
+    if !input.accel_profile.is_empty() {
+        line(
+            2,
+            format!("accel_profile = {},", lua_string(&input.accel_profile)),
+        );
+    }
     line(2, format!("force_no_accel = {},", input.force_no_accel));
     line(2, format!("rotation = {},", input.rotation));
     line(2, format!("left_handed = {},", input.left_handed));
@@ -114,10 +118,12 @@ pub fn render(s: &Settings) -> String {
         2,
         format!("scroll_points = {},", lua_string(&input.scroll_points)),
     );
-    line(
-        2,
-        format!("scroll_method = {},", lua_string(&input.scroll_method)),
-    );
+    if !input.scroll_method.is_empty() {
+        line(
+            2,
+            format!("scroll_method = {},", lua_string(&input.scroll_method)),
+        );
+    }
     line(2, format!("scroll_button = {},", input.scroll_button));
     line(
         2,
@@ -197,13 +203,15 @@ pub fn render(s: &Settings) -> String {
             input.touchpad_middle_button_emulation
         ),
     );
-    line(
-        3,
-        format!(
-            "tap_button_map = {},",
-            lua_string(&input.touchpad_tap_button_map)
-        ),
-    );
+    if !input.touchpad_tap_button_map.is_empty() {
+        line(
+            3,
+            format!(
+                "tap_button_map = {},",
+                lua_string(&input.touchpad_tap_button_map)
+            ),
+        );
+    }
     line(
         3,
         format!(
@@ -211,14 +219,16 @@ pub fn render(s: &Settings) -> String {
             input.touchpad_clickfinger_behavior
         ),
     );
+    // Hyprland normalises '-' to '_' when it builds the Lua config keys, so
+    // these two option names must use underscores in the table as well.
     line(
         3,
-        format!("[\"tap-to-click\"] = {},", input.touchpad_tap_to_click),
+        format!("tap_to_click = {},", input.touchpad_tap_to_click),
     );
     line(3, format!("drag_lock = {},", input.touchpad_drag_lock));
     line(
         3,
-        format!("[\"tap-and-drag\"] = {},", input.touchpad_tap_and_drag),
+        format!("tap_and_drag = {},", input.touchpad_tap_and_drag),
     );
     line(3, format!("flip_x = {},", input.touchpad_flip_x));
     line(3, format!("flip_y = {},", input.touchpad_flip_y));
@@ -408,12 +418,10 @@ hl.config({
         repeat_rate = 25,
         repeat_delay = 600,
         sensitivity = 0.00,
-        accel_profile = \"\",
         force_no_accel = false,
         rotation = 0,
         left_handed = false,
         scroll_points = \"\",
-        scroll_method = \"\",
         scroll_button = 0,
         scroll_button_lock = false,
         scroll_factor = 1.00,
@@ -433,11 +441,10 @@ hl.config({
             natural_scroll = false,
             scroll_factor = 1.00,
             middle_button_emulation = false,
-            tap_button_map = \"\",
             clickfinger_behavior = false,
-            [\"tap-to-click\"] = true,
+            tap_to_click = true,
             drag_lock = 0,
-            [\"tap-and-drag\"] = true,
+            tap_and_drag = true,
             flip_x = false,
             flip_y = false,
             drag_3fg = 0,
@@ -555,8 +562,8 @@ hl.config({
         assert!(text.contains(r#"accel_profile = "flat","#));
         assert!(text.contains("scroll_factor = 1.50,"));
         assert!(text.contains(r#"scroll_method = "edge","#));
-        assert!(text.contains(r#"["tap-to-click"] = false,"#));
-        assert!(text.contains(r#"["tap-and-drag"] = true,"#));
+        assert!(text.contains("tap_to_click = false,"));
+        assert!(text.contains("tap_and_drag = true,"));
         assert!(text.contains("touchpad = {"));
         assert!(text.contains("tablet = {"));
         // Both the mouse and touchpad multipliers are written with two decimals.
@@ -565,5 +572,29 @@ hl.config({
         assert!(text.contains(r#"tap_button_map = "lmr","#));
         assert!(text.contains(r#"output = "DP-1","#));
         assert!(text.contains("transform = 3,"));
+    }
+
+    #[test]
+    fn empty_choices_are_omitted() {
+        let text = render(&Settings::default());
+        assert!(!text.contains("accel_profile"));
+        assert!(!text.contains("scroll_method"));
+        assert!(!text.contains("tap_button_map"));
+        assert!(!text.contains("tap-to-click"));
+        assert!(!text.contains("tap-and-drag"));
+
+        let custom = Settings {
+            input: InputSettings {
+                accel_profile: "custom".into(),
+                scroll_method: "no_scroll".into(),
+                touchpad_tap_button_map: "lrm".into(),
+                ..InputSettings::default()
+            },
+            ..Settings::default()
+        };
+        let text = render(&custom);
+        assert!(text.contains(r#"accel_profile = "custom","#));
+        assert!(text.contains(r#"scroll_method = "no_scroll","#));
+        assert!(text.contains(r#"tap_button_map = "lrm","#));
     }
 }
