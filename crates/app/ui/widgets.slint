@@ -647,25 +647,30 @@ export component SectionLabel inherits Text {
 }
 
 // One entry of the left sidebar. Unselected entries are pages that are not built yet.
+// `highlighted` gives an entry a permanent accent outline, used for Community.
 export component SidebarItem inherits Rectangle {
     in property <string> text;
     in property <bool> selected: false;
     // Pages that exist can be opened; the others show "Soon" and ignore clicks.
     in property <bool> available: false;
+    in property <bool> highlighted: false;
     callback clicked();
     height: 40px;
     border-radius: 8px;
-    background: root.selected ? Palette.accent-soft : (root.available && ta.has-hover ? Palette.separator : transparent);
+    background: root.selected ? Palette.accent-soft : (root.highlighted ? Palette.accent.with-alpha(0.12) : (root.available && ta.has-hover ? Palette.separator : transparent));
+    border-width: root.highlighted ? 1px : 0px;
+    border-color: Palette.accent;
     accessible-role: AccessibleRole.tab;
     accessible-label: root.text;
     HorizontalLayout {
         padding-left: 14px;
         padding-right: 14px;
+        spacing: 6px;
         Text {
             text: root.text;
-            color: root.selected ? Palette.label : Palette.secondary;
+            color: root.selected ? Palette.label : (root.highlighted ? Palette.accent : Palette.secondary);
             font-size: 15px;
-            font-weight: root.selected ? 600 : 400;
+            font-weight: root.selected || root.highlighted ? 600 : 400;
             vertical-alignment: center;
             horizontal-stretch: 1;
         }
@@ -674,6 +679,13 @@ export component SidebarItem inherits Rectangle {
             color: Palette.secondary;
             font-size: 12px;
             vertical-alignment: center;
+        }
+        if root.highlighted && !root.selected : Rectangle {
+            y: (parent.height - self.height) / 2;
+            width: 6px;
+            height: 6px;
+            border-radius: 3px;
+            background: Palette.accent;
         }
     }
     ta := TouchArea {

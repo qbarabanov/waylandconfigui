@@ -45,10 +45,10 @@ export component MainWindow inherits Window {
                     }
                 }
                 SidebarItem { text: @tr("" => "Appearance"); selected: AppState.page == 0; available: true; clicked => { AppState.page = 0; } }
-                SidebarItem { text: @tr("" => "Community"); selected: AppState.page == 1; available: true; clicked => { AppState.open-store(); } }
                 SidebarItem { text: @tr("" => "Input"); }
                 SidebarItem { text: @tr("" => "Keybindings"); }
                 SidebarItem { text: @tr("" => "Monitors"); }
+                SidebarItem { text: @tr("" => "Community"); highlighted: true; selected: AppState.page == 1; available: true; clicked => { AppState.open-store(); } }
                 SidebarItem { text: @tr("" => "About"); }
                 // Pushes the session and status dock into the bottom-left corner.
                 Rectangle { vertical-stretch: 1; }
