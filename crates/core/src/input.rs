@@ -1,8 +1,7 @@
 //! Input settings shared by every compositor backend.
 //!
-//! The field list mirrors Hyprland 0.57.2 `input:*` options. Fractional
-//! Hyprland values are stored as whole fixed-point numbers (`*_100` fields) so
-//! `Settings` stays `Eq`, serialises cleanly to TOML and never carries NaN.
+//! The field list mirrors Hyprland 0.57.2 `input:*` options. Tablet geometry uses pairs of finite numbers.
+//! Pressure values use hundredths, with -100 selecting the device default.
 //! Strings are sanitised and choice fields are restricted to known values in
 //! [`InputSettings::clamped`], so generated configs can never contain free-form
 //! control characters or invalid choice names.
@@ -17,7 +16,7 @@ pub const SCROLL_METHODS: &[&str] = &["", "2fg", "edge", "on_button_down", "no_s
 pub const TAP_BUTTON_MAPS: &[&str] = &["", "lrm", "lmr"];
 
 /// Keyboard, mouse, touchpad and device input settings.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct InputSettings {
     // --- keyboard ---
@@ -109,6 +108,15 @@ pub struct InputSettings {
     pub tablet_output: String,
     pub tablet_left_handed: bool,
     pub tablet_relative_input: bool,
+    pub tablet_region_position: [f32; 2],
+    pub tablet_region_size: [f32; 2],
+    pub tablet_active_area_position: [f32; 2],
+    pub tablet_active_area_size: [f32; 2],
+    pub tablet_absolute_region_position: bool,
+    pub tablettool_eraser_button_mode: u32,
+    pub tablettool_eraser_button_override: u32,
+    pub tablettool_pressure_range_min: i32,
+    pub tablettool_pressure_range_max: i32,
 }
 
 impl InputSettings {
@@ -133,9 +141,40 @@ impl InputSettings {
     /// Longest text kept for free-form input options.
     pub const MAX_TEXT: usize = 128;
 
+    /// Linux input-event-codes.h button groups, excluding KEY_* and tool
+    /// proximity/touch events. Zero requests the hardware default.
+    pub fn valid_eraser_button(code: u32) -> bool {
+        matches!(code, 0 | 0x100..=0x109 | 0x110..=0x117 | 0x120..=0x12b
+            | 0x12f..=0x13e | 0x149 | 0x14b..=0x14c | 0x150..=0x151
+            | 0x220..=0x223 | 0x2c0..=0x2e7)
+    }
+
+    /// Avoid rejecting unrelated edits when a narrow device range rounds
+    /// to two equal hundredths in the editor.
+    pub fn valid_pressure_change(&self, before: &Self) -> bool {
+        let limits = |s: &Self| {
+            (
+                s.tablettool_pressure_range_min,
+                s.tablettool_pressure_range_max,
+            )
+        };
+        let (low, high) = limits(self);
+        limits(self) == limits(before) || high < 0 || low < high
+    }
+
     /// Returns a copy with numbers in range, choices valid and text safe.
     #[must_use]
     pub fn clamped(&self) -> Self {
+        let pair = |xy: [f32; 2], min, max| {
+            xy.map(|v| {
+                if v.is_finite() {
+                    v.clamp(min, max)
+                } else {
+                    0.0
+                }
+            })
+        };
+        let pressure = |v: i32| if v < 0 { -100 } else { v.min(100) };
         Self {
             kb_model: clean_text(&self.kb_model),
             kb_layout: clean_text(&self.kb_layout),
@@ -176,6 +215,20 @@ impl InputSettings {
                 .min(Self::MAX_VIRTUALKEYBOARD_SHARE_STATES),
             tablet_transform: self.tablet_transform.min(Self::MAX_TRANSFORM),
             tablet_output: clean_text(&self.tablet_output),
+            tablet_region_position: pair(self.tablet_region_position, -20000.0, 20000.0),
+            tablet_region_size: pair(self.tablet_region_size, -100.0, 4000.0),
+            tablet_active_area_position: pair(self.tablet_active_area_position, 0.0, 500.0),
+            tablet_active_area_size: pair(self.tablet_active_area_size, 0.0, 500.0),
+            tablettool_eraser_button_mode: u32::from(self.tablettool_eraser_button_mode == 1),
+            tablettool_eraser_button_override: if Self::valid_eraser_button(
+                self.tablettool_eraser_button_override,
+            ) {
+                self.tablettool_eraser_button_override
+            } else {
+                0
+            },
+            tablettool_pressure_range_min: pressure(self.tablettool_pressure_range_min),
+            tablettool_pressure_range_max: pressure(self.tablettool_pressure_range_max),
             ..self.clone()
         }
     }
@@ -238,6 +291,15 @@ impl Default for InputSettings {
             tablet_output: String::new(),
             tablet_left_handed: false,
             tablet_relative_input: false,
+            tablet_region_position: [0.0; 2],
+            tablet_region_size: [0.0; 2],
+            tablet_active_area_position: [0.0; 2],
+            tablet_active_area_size: [0.0; 2],
+            tablet_absolute_region_position: false,
+            tablettool_eraser_button_mode: 0,
+            tablettool_eraser_button_override: 0,
+            tablettool_pressure_range_min: -100,
+            tablettool_pressure_range_max: -100,
         }
     }
 }
@@ -276,6 +338,25 @@ fn clean_accel_profile(value: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn pen_validation_distinguishes_buttons_and_unchanged_pressure() {
+        for code in [0, 272, 329, 331, 332] {
+            assert!(InputSettings::valid_eraser_button(code));
+        }
+        for code in [1, 320, 330, 767] {
+            assert!(!InputSettings::valid_eraser_button(code));
+        }
+        let mut input = InputSettings {
+            tablettool_pressure_range_min: 12,
+            tablettool_pressure_range_max: 12,
+            ..Default::default()
+        };
+        assert!(input.valid_pressure_change(&input));
+        assert!(!input.valid_pressure_change(&InputSettings::default()));
+        input.tablettool_pressure_range_max = 13;
+        assert!(input.valid_pressure_change(&InputSettings::default()));
+    }
 
     #[test]
     fn defaults_match_hyprland_057() {

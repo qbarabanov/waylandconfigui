@@ -29,6 +29,13 @@ pub fn int_option(json: &str) -> Option<u32> {
     u32::try_from(n).ok()
 }
 
+/// Hyprland reports a vector as a JSON array with exactly two coordinates.
+pub fn vec2_option(json: &str) -> Option<[f32; 2]> {
+    let v: Value = serde_json::from_str(json).ok()?;
+    let xy: [f32; 2] = serde_json::from_value(v.get("vec2")?.clone()).ok()?;
+    xy.iter().all(|v| v.is_finite()).then_some(xy)
+}
+
 /// Floating-point options (`float`, or an integer reply). Used for sensitivity
 /// and scroll multipliers, which are not percentages.
 pub fn float_option(json: &str) -> Option<f64> {

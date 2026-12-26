@@ -264,6 +264,51 @@ pub fn render(s: &Settings) -> String {
         format!("relative_input = {},", input.tablet_relative_input),
     );
     line(3, format!("left_handed = {},", input.tablet_left_handed));
+    for (name, [x, y]) in [
+        ("region_position", input.tablet_region_position),
+        ("region_size", input.tablet_region_size),
+        ("active_area_position", input.tablet_active_area_position),
+        ("active_area_size", input.tablet_active_area_size),
+    ] {
+        line(3, format!("{name} = {{{x}, {y}}},"));
+    }
+    line(
+        3,
+        format!(
+            "absolute_region_position = {},",
+            input.tablet_absolute_region_position
+        ),
+    );
+    line(2, "},".into());
+    line(2, "tablettool = {".into());
+    line(
+        3,
+        format!(
+            "eraser_button_mode = {},",
+            input.tablettool_eraser_button_mode
+        ),
+    );
+    line(
+        3,
+        format!(
+            "eraser_button_override = {},",
+            input.tablettool_eraser_button_override
+        ),
+    );
+    line(
+        3,
+        format!(
+            "pressure_range_min = {:.2},",
+            f64::from(input.tablettool_pressure_range_min) / 100.0
+        ),
+    );
+    line(
+        3,
+        format!(
+            "pressure_range_max = {:.2},",
+            f64::from(input.tablettool_pressure_range_max) / 100.0
+        ),
+    );
     line(2, "},".into());
     line(1, "},".into());
     line(1, "decoration = {".into());
@@ -464,6 +509,17 @@ hl.config({
             output = \"\",
             relative_input = false,
             left_handed = false,
+            region_position = {0, 0},
+            region_size = {0, 0},
+            active_area_position = {0, 0},
+            active_area_size = {0, 0},
+            absolute_region_position = false,
+        },
+        tablettool = {
+            eraser_button_mode = 0,
+            eraser_button_override = 0,
+            pressure_range_min = -1.00,
+            pressure_range_max = -1.00,
         },
     },
     decoration = {
@@ -572,6 +628,22 @@ hl.config({
         assert!(text.contains(r#"tap_button_map = "lmr","#));
         assert!(text.contains(r#"output = "DP-1","#));
         assert!(text.contains("transform = 3,"));
+    }
+
+    #[test]
+    fn tablet_coordinates_and_pressure_use_hyprland_units() {
+        let mut settings = Settings::default();
+        settings.input.tablet_region_position = [-1920.0, 0.5];
+        settings.input.tablet_active_area_size = [200.25, 600.0];
+        settings.input.tablet_region_size = [f32::NAN, f32::INFINITY];
+        settings.input.tablettool_pressure_range_min = 12;
+        settings.input.tablettool_pressure_range_max = 85;
+        let lua = render(&settings);
+        assert!(lua.contains("region_position = {-1920, 0.5},"));
+        assert!(lua.contains("active_area_size = {200.25, 500},"));
+        assert!(lua.contains("region_size = {0, 0},"));
+        assert!(lua.contains("pressure_range_min = 0.12,"));
+        assert!(lua.contains("pressure_range_max = 0.85,"));
     }
 
     #[test]

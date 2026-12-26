@@ -237,6 +237,20 @@ export global AppState {
     in-out property <string> input-tablet-output: "";
     in-out property <bool> input-tablet-left-handed: false;
     in-out property <bool> input-tablet-relative-input: false;
+    in-out property <string> input-tablet-region-position;
+    in-out property <string> input-tablet-region-size;
+    in-out property <string> input-tablet-active-area-position;
+    in-out property <string> input-tablet-active-area-size;
+    in-out property <bool> input-tablet-absolute-region-position;
+    in-out property <int> input-tablettool-eraser-button-mode;
+    in-out property <int> input-tablettool-eraser-button-override;
+    in-out property <bool> input-tablettool-pressure-range-min-auto: true;
+    in-out property <float> input-tablettool-pressure-range-min;
+    in-out property <bool> input-tablettool-pressure-range-max-auto: true;
+    in-out property <float> input-tablettool-pressure-range-max;
+    out property <string> invalid-pair: @tr("" => "Check tablet fields. Enter two numbers within the indicated range, separated by a space.");
+    out property <string> invalid-button: @tr("" => "Use a valid pen button ID such as 331, or 0 for default.");
+    out property <string> invalid-pressure: @tr("" => "Minimum pressure must be below maximum pressure.");
 
     // The part of the state that the miniature desktop draws.
     out property <Look> look: {

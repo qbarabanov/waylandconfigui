@@ -938,3 +938,84 @@ msgstr "Сохранено, конфигурация перезагружена"
 
 msgid "Saved. Check the module connection."
 msgstr "Сохранено. Проверьте подключение модуля."
+
+msgid "Check tablet fields. Enter two numbers within the indicated range, separated by a space."
+msgstr "Проверьте поля планшета. Введите через пробел два числа в указанном диапазоне."
+
+msgid "Minimum pressure must be below maximum pressure."
+msgstr "Минимальное давление должно быть меньше максимального."
+
+msgid "TABLET MAPPING"
+msgstr "ОБЛАСТЬ ПЛАНШЕТА"
+
+msgid "Region X Y (px)"
+msgstr "Позиция X Y (пкс)"
+
+msgid "Screen offset from the monitor origin. Enter X and Y from −20000 to 20000, separated by a space."
+msgstr "Смещение от начала монитора. Введите X и Y от −20000 до 20000 через пробел."
+
+msgid "Absolute position"
+msgstr "Абсолютная позиция"
+
+msgid "Use desktop coordinates when no output is selected."
+msgstr "Использовать координаты рабочего стола, когда монитор не выбран."
+
+msgid "Region W H (px)"
+msgstr "Размер Ш В (пкс)"
+
+msgid "Width and height separated by a space. Use 0 0 to reset. Hyprland 0.57.0 accepts −100 to 4000."
+msgstr "Ширина и высота через пробел. Для сброса укажите 0 0. Диапазон Hyprland 0.57.0 от −100 до 4000."
+
+msgid "Active X Y (mm)"
+msgstr "Позиция X Y (мм)"
+
+msgid "Top left corner of the active area. Enter two numbers from 0 to 500, separated by a space."
+msgstr "Левый верхний угол рабочей области. Введите два числа от 0 до 500 через пробел."
+
+msgid "Active W H (mm)"
+msgstr "Размер Ш В (мм)"
+
+msgid "Active width and height in millimetres. Enter two numbers from 0 to 500, separated by a space."
+msgstr "Ширина и высота рабочей области в миллиметрах. Введите два числа от 0 до 500 через пробел."
+
+msgid "TABLET PEN"
+msgstr "ПЕРО ПЛАНШЕТА"
+
+msgid "Hardware"
+msgstr "Устройство"
+
+msgid "Button event"
+msgstr "Кнопка"
+
+msgid "Eraser mode"
+msgstr "Режим ластика"
+
+msgid "Use the hardware eraser or send a button event."
+msgstr "Использовать аппаратный ластик или отправлять событие кнопки."
+
+msgid "Eraser button ID"
+msgstr "Код кнопки"
+
+msgid "Linux button code, for example 331 for BTN_STYLUS. Use 0 for the device default."
+msgstr "Код кнопки Linux, например 331 для BTN_STYLUS. Значение 0 возвращает настройку устройства."
+
+msgid "Minimum from device"
+msgstr "Минимум устройства"
+
+msgid "Use the pressure limit reported by the pen."
+msgstr "Использовать предел давления, указанный пером."
+
+msgid "Minimum pressure"
+msgstr "Минимум давления"
+
+msgid "Set the pressure threshold from 0 to 1."
+msgstr "Задайте порог давления от 0 до 1."
+
+msgid "Maximum from device"
+msgstr "Максимум устройства"
+
+msgid "Maximum pressure"
+msgstr "Максимум давления"
+
+msgid "Use a valid pen button ID such as 331, or 0 for default."
+msgstr "Введите код кнопки пера, например 331, или 0 для сброса."

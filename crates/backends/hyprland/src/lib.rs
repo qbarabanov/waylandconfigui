@@ -124,6 +124,15 @@ const READ_OPTIONS: &[&str] = &[
     "input:tablet:output",
     "input:tablet:left_handed",
     "input:tablet:relative_input",
+    "input:tablet:region_position",
+    "input:tablet:region_size",
+    "input:tablet:active_area_position",
+    "input:tablet:active_area_size",
+    "input:tablet:absolute_region_position",
+    "input:tablettool:eraser_button_mode",
+    "input:tablettool:eraser_button_override",
+    "input:tablettool:pressure_range_min",
+    "input:tablettool:pressure_range_max",
 ];
 
 /// True when this process runs inside a Hyprland session.
@@ -266,6 +275,19 @@ impl<R: Runner> Backend for HyprlandBackend<R> {
             opt(name)
                 .and_then(parse::float_option)
                 .map(|v| (v * scale).round().clamp(0.0, f64::from(u32::MAX)) as u32)
+                .unwrap_or(fallback)
+        };
+        let vec2 = |name, fallback| opt(name).and_then(parse::vec2_option).unwrap_or(fallback);
+        let pressure = |name, fallback| {
+            opt(name)
+                .and_then(parse::float_option)
+                .map(|v| {
+                    if v < 0.0 {
+                        -100
+                    } else {
+                        (v * 100.0).round() as i32
+                    }
+                })
                 .unwrap_or(fallback)
         };
         let sensitivity = opt("input:sensitivity")
@@ -442,6 +464,39 @@ impl<R: Runner> Backend for HyprlandBackend<R> {
                 tablet_relative_input: flag(
                     "input:tablet:relative_input",
                     input.tablet_relative_input,
+                ),
+                tablet_region_position: vec2(
+                    "input:tablet:region_position",
+                    input.tablet_region_position,
+                ),
+                tablet_region_size: vec2("input:tablet:region_size", input.tablet_region_size),
+                tablet_active_area_position: vec2(
+                    "input:tablet:active_area_position",
+                    input.tablet_active_area_position,
+                ),
+                tablet_active_area_size: vec2(
+                    "input:tablet:active_area_size",
+                    input.tablet_active_area_size,
+                ),
+                tablet_absolute_region_position: flag(
+                    "input:tablet:absolute_region_position",
+                    input.tablet_absolute_region_position,
+                ),
+                tablettool_eraser_button_mode: int(
+                    "input:tablettool:eraser_button_mode",
+                    input.tablettool_eraser_button_mode,
+                ),
+                tablettool_eraser_button_override: int(
+                    "input:tablettool:eraser_button_override",
+                    input.tablettool_eraser_button_override,
+                ),
+                tablettool_pressure_range_min: pressure(
+                    "input:tablettool:pressure_range_min",
+                    input.tablettool_pressure_range_min,
+                ),
+                tablettool_pressure_range_max: pressure(
+                    "input:tablettool:pressure_range_max",
+                    input.tablettool_pressure_range_max,
                 ),
             },
         }
@@ -681,6 +736,11 @@ mod tests {
                     "input:touchdevice:enabled" => r#"{"bool":false}"#,
                     "input:virtualkeyboard:share_states" => r#"{"int":1}"#,
                     "input:virtualkeyboard:release_pressed_on_close" => r#"{"bool":true}"#,
+                    "input:tablet:region_position" => r#"{"vec2":[-1920,12.5]}"#,
+                    "input:tablet:active_area_size" => r#"{"vec2":[250.5,160]}"#,
+                    "input:tablettool:pressure_range_min" => r#"{"float":0.12}"#,
+                    "input:tablettool:pressure_range_max" => r#"{"float":-1.0}"#,
+                    "input:tablettool:eraser_button_override" => r#"{"int":331}"#,
                     "input:tablet:enabled" => r#"{"bool":false}"#,
                     "input:tablet:transform" => r#"{"int":4}"#,
                     "input:tablet:output" => r#"{"str":"DP-2"}"#,
@@ -757,5 +817,10 @@ mod tests {
         assert_eq!(i.tablet_output, "DP-2");
         assert!(i.tablet_left_handed);
         assert!(i.tablet_relative_input);
+        assert_eq!(i.tablet_region_position, [-1920.0, 12.5]);
+        assert_eq!(i.tablet_active_area_size, [250.5, 160.0]);
+        assert_eq!(i.tablettool_pressure_range_min, 12);
+        assert_eq!(i.tablettool_pressure_range_max, -100);
+        assert_eq!(i.tablettool_eraser_button_override, 331);
     }
 }

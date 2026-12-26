@@ -131,6 +131,26 @@ pub fn push(ui: &MainWindow, s: &Settings) {
     st.set_input_tablet_output(input.tablet_output.as_str().into());
     st.set_input_tablet_left_handed(input.tablet_left_handed);
     st.set_input_tablet_relative_input(input.tablet_relative_input);
+    let xy = |[x, y]: [f32; 2]| SharedString::from(format!("{x} {y}"));
+    st.set_input_tablet_region_position(xy(input.tablet_region_position));
+    st.set_input_tablet_region_size(xy(input.tablet_region_size));
+    st.set_input_tablet_active_area_position(xy(input.tablet_active_area_position));
+    st.set_input_tablet_active_area_size(xy(input.tablet_active_area_size));
+    st.set_input_tablet_absolute_region_position(input.tablet_absolute_region_position);
+    st.set_input_tablettool_eraser_button_mode(input.tablettool_eraser_button_mode as i32);
+    st.set_input_tablettool_eraser_button_override(input.tablettool_eraser_button_override as i32);
+    st.set_input_tablettool_pressure_range_min_auto(input.tablettool_pressure_range_min < 0);
+    st.set_input_tablettool_pressure_range_min(if input.tablettool_pressure_range_min < 0 {
+        0.0
+    } else {
+        input.tablettool_pressure_range_min as f32
+    });
+    st.set_input_tablettool_pressure_range_max_auto(input.tablettool_pressure_range_max < 0);
+    st.set_input_tablettool_pressure_range_max(if input.tablettool_pressure_range_max < 0 {
+        100.0
+    } else {
+        input.tablettool_pressure_range_max as f32
+    });
 }
 
 /// Slider value to a non-negative whole number.
@@ -171,10 +191,23 @@ fn choice_value(index: i32, choices: &[&str]) -> String {
         .to_owned()
 }
 
+fn coordinates(text: &str, low: f32, high: f32) -> Option<[f32; 2]> {
+    let mut parts = text.split_whitespace();
+    let xy = [parts.next()?.parse().ok()?, parts.next()?.parse().ok()?];
+    (parts.next().is_none() && xy.iter().all(|v| (low..=high).contains(v))).then_some(xy)
+}
+
 /// Reads settings back from the window.
-pub fn pull(ui: &MainWindow) -> Settings {
+pub fn pull(ui: &MainWindow) -> Result<Settings, SharedString> {
     let st = ui.global::<AppState>();
-    Settings {
+    if st.get_input_tablettool_eraser_button_mode() == 1
+        && !InputSettings::valid_eraser_button(nonnegative(
+            st.get_input_tablettool_eraser_button_override(),
+        ))
+    {
+        return Err(st.get_invalid_button());
+    }
+    let settings = Settings {
         gaps_in: whole(st.get_gaps_in()),
         gaps_out: whole(st.get_gaps_out()),
         border_size: whole(st.get_border_size()),
@@ -300,9 +333,47 @@ pub fn pull(ui: &MainWindow) -> Settings {
             tablet_output: st.get_input_tablet_output().to_string(),
             tablet_left_handed: st.get_input_tablet_left_handed(),
             tablet_relative_input: st.get_input_tablet_relative_input(),
+            tablet_region_position: coordinates(
+                &st.get_input_tablet_region_position(),
+                -20000.0,
+                20000.0,
+            )
+            .ok_or_else(|| st.get_invalid_pair())?,
+            tablet_region_size: coordinates(&st.get_input_tablet_region_size(), -100.0, 4000.0)
+                .ok_or_else(|| st.get_invalid_pair())?,
+            tablet_active_area_position: coordinates(
+                &st.get_input_tablet_active_area_position(),
+                0.0,
+                500.0,
+            )
+            .ok_or_else(|| st.get_invalid_pair())?,
+            tablet_active_area_size: coordinates(
+                &st.get_input_tablet_active_area_size(),
+                0.0,
+                500.0,
+            )
+            .ok_or_else(|| st.get_invalid_pair())?,
+            tablet_absolute_region_position: st.get_input_tablet_absolute_region_position(),
+            tablettool_eraser_button_mode: nonnegative(
+                st.get_input_tablettool_eraser_button_mode(),
+            ),
+            tablettool_eraser_button_override: nonnegative(
+                st.get_input_tablettool_eraser_button_override(),
+            ),
+            tablettool_pressure_range_min: if st.get_input_tablettool_pressure_range_min_auto() {
+                -100
+            } else {
+                whole(st.get_input_tablettool_pressure_range_min()) as i32
+            },
+            tablettool_pressure_range_max: if st.get_input_tablettool_pressure_range_max_auto() {
+                -100
+            } else {
+                whole(st.get_input_tablettool_pressure_range_max()) as i32
+            },
         },
     }
-    .clamped()
+    .clamped();
+    Ok(settings)
 }
 
 /// Where the app keeps its own files.
@@ -454,7 +525,23 @@ pub fn wire(
             if st.get_busy() || !st.get_wm_supported() {
                 return;
             }
-            let wanted = pull(&ui);
+            let wanted = match pull(&ui) {
+                Ok(settings) => settings,
+                Err(message) => {
+                    st.set_status_error(true);
+                    st.set_status(message);
+                    return;
+                }
+            };
+            let pressure_ok = {
+                let previous = applied.lock().unwrap_or_else(|e| e.into_inner());
+                wanted.input.valid_pressure_change(&previous.input)
+            };
+            if !pressure_ok {
+                st.set_status_error(true);
+                st.set_status(st.get_invalid_pressure());
+                return;
+            }
             st.set_busy(true);
             st.set_status_error(false);
             st.set_status(st.get_saving_label());
@@ -476,7 +563,7 @@ pub fn wire(
                     match result {
                         Ok(()) => {
                             // Sliders remain editable while the worker is saving.
-                            st.set_dirty(pull(&ui) != wanted);
+                            st.set_dirty(pull(&ui).as_ref() != Ok(&wanted));
                             if let Ok(mut g) = applied.lock() {
                                 *g = wanted;
                             }
@@ -512,6 +599,14 @@ pub fn set_theme(ui: &MainWindow, dark: bool) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn coordinates_require_two_finite_numbers_in_range() {
+        assert_eq!(coordinates("-24  3.5", -100.0, 100.0), Some([-24.0, 3.5]));
+        for bad in ["x y", "1", "1 2 3", "NaN 1", "1 inf", "-101 0"] {
+            assert!(coordinates(bad, -100.0, 100.0).is_none());
+        }
+    }
 
     #[test]
     fn choice_indices_match_hyprland_strings() {

@@ -1,8 +1,9 @@
 // The Input page: Hyprland keyboard, pointer, touchpad and device settings.
 // Sub-tabs group related options; every control writes AppState and marks the
 // page dirty, and nothing reaches Hyprland until the user presses Apply.
+import { SpinBox } from "std-widgets.slint";
 import { Palette, AppState } from "theme.slint";
-import { TabBar, Card, SectionLabel, SliderRow, SwitchRow, ChoiceRow, TextFieldRow, ConnectNotice } from "widgets.slint";
+import { TabBar, Card, SectionLabel, SliderRow, SwitchRow, ChoiceRow, Row, TextFieldRow, ConnectNotice } from "widgets.slint";
 
 export component InputPage inherits VerticalLayout {
     spacing: 20px;
@@ -372,6 +373,79 @@ export component InputPage inherits VerticalLayout {
                 help: @tr("" => "Moves the cursor relative to its current position instead of mapping the whole tablet area.");
                 last: true;
                 checked <=> AppState.input-tablet-relative-input;
+            }
+        }
+
+        SectionLabel { text: @tr("" => "TABLET MAPPING"); }
+        Card {
+            TextFieldRow {
+                label: @tr("" => "Region X Y (px)");
+                help: @tr("" => "Screen offset from the monitor origin. Enter X and Y from −20000 to 20000, separated by a space.");
+                value <=> AppState.input-tablet-region-position;
+            }
+            SwitchRow {
+                label: @tr("" => "Absolute position");
+                help: @tr("" => "Use desktop coordinates when no output is selected.");
+                checked <=> AppState.input-tablet-absolute-region-position;
+            }
+            TextFieldRow {
+                label: @tr("" => "Region W H (px)");
+                help: @tr("" => "Width and height separated by a space. Use 0 0 to reset. Hyprland 0.57.0 accepts −100 to 4000.");
+                value <=> AppState.input-tablet-region-size;
+            }
+            TextFieldRow {
+                label: @tr("" => "Active X Y (mm)");
+                help: @tr("" => "Top left corner of the active area. Enter two numbers from 0 to 500, separated by a space.");
+                value <=> AppState.input-tablet-active-area-position;
+            }
+            TextFieldRow {
+                label: @tr("" => "Active W H (mm)");
+                help: @tr("" => "Active width and height in millimetres. Enter two numbers from 0 to 500, separated by a space.");
+                last: true;
+                value <=> AppState.input-tablet-active-area-size;
+            }
+        }
+
+        SectionLabel { text: @tr("" => "TABLET PEN"); }
+        Card {
+            ChoiceRow {
+                label: @tr("" => "Eraser mode");
+                help: @tr("" => "Use the hardware eraser or send a button event.");
+                items: [@tr("" => "Hardware"), @tr("" => "Button event")];
+                current <=> AppState.input-tablettool-eraser-button-mode;
+            }
+            if AppState.input-tablettool-eraser-button-mode == 1 : Row {
+                label: @tr("" => "Eraser button ID");
+                help: @tr("" => "Linux button code, for example 331 for BTN_STYLUS. Use 0 for the device default.");
+                SpinBox {
+                    minimum: 0;
+                    maximum: 767;
+                    value <=> AppState.input-tablettool-eraser-button-override;
+                    edited => { AppState.dirty = true; }
+                }
+            }
+            SwitchRow {
+                label: @tr("" => "Minimum from device");
+                help: @tr("" => "Use the pressure limit reported by the pen.");
+                checked <=> AppState.input-tablettool-pressure-range-min-auto;
+            }
+            if !AppState.input-tablettool-pressure-range-min-auto : SliderRow {
+                label: @tr("" => "Minimum pressure");
+                help: @tr("" => "Set the pressure threshold from 0 to 1.");
+                maximum: 100; hundredths: true; unit: "";
+                value <=> AppState.input-tablettool-pressure-range-min;
+            }
+            SwitchRow {
+                label: @tr("" => "Maximum from device");
+                help: @tr("" => "Use the pressure limit reported by the pen.");
+                checked <=> AppState.input-tablettool-pressure-range-max-auto;
+            }
+            if !AppState.input-tablettool-pressure-range-max-auto : SliderRow {
+                label: @tr("" => "Maximum pressure");
+                help: @tr("" => "Set the pressure threshold from 0 to 1.");
+                maximum: 100; hundredths: true; unit: "";
+                last: true;
+                value <=> AppState.input-tablettool-pressure-range-max;
             }
         }
     }
