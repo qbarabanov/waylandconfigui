@@ -135,7 +135,7 @@ pub struct Settings {
     pub shadow_power: u32,
     /// Crisp shadow edges instead of a soft falloff.
     pub shadow_sharp: bool,
-    /// Shadow size scale, percent (1-200).
+    /// Shadow size scale, percent (5-200).
     pub shadow_scale: u32,
     /// Draw an inner glow around windows.
     pub glow: bool,
@@ -179,7 +179,7 @@ impl Settings {
     pub const MAX_GLOW_RANGE: u32 = 100;
     pub const MAX_DIM_SPECIAL: u32 = 100;
     pub const MAX_BLUR_VIBRANCY: u32 = 100;
-    pub const MIN_SHADOW_SCALE: u32 = 1;
+    pub const MIN_SHADOW_SCALE: u32 = 5;
     pub const MAX_SHADOW_SCALE: u32 = 200;
     pub const MAX_MOTION_BLUR_SAMPLES: u32 = 64;
     pub const MAX_BLUR_SIZE: u32 = 100;
@@ -370,7 +370,7 @@ mod tests {
             ..Settings::default()
         }
         .clamped();
-        assert_eq!(Settings::MIN_SHADOW_SCALE, 1);
+        assert_eq!(Settings::MIN_SHADOW_SCALE, 5);
         assert_eq!(low.shadow_scale, Settings::MIN_SHADOW_SCALE);
         assert_eq!(low.rounding_power, Settings::MAX_ROUNDING_POWER);
     }
