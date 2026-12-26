@@ -475,10 +475,11 @@ pub fn wire(
                     st.set_connected(connected);
                     match result {
                         Ok(()) => {
+                            // Sliders remain editable while the worker is saving.
+                            st.set_dirty(pull(&ui) != wanted);
                             if let Ok(mut g) = applied.lock() {
                                 *g = wanted;
                             }
-                            st.set_dirty(false);
                             st.set_status_error(false);
                             st.set_status(st.get_saved_label());
                         }
