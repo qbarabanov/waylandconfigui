@@ -465,7 +465,7 @@ export component MiniDesktop inherits Rectangle {
         padding: root.gap-out;
         spacing: root.gap-in;
         MockWin { active: true; horizontal-stretch: 5; look: root.look; scale: root.scale; }
-        if !root.look.layout-master : VerticalLayout {
+        if root.look.layout-index == 0 : VerticalLayout {
             horizontal-stretch: 4;
             spacing: root.gap-in;
             MockWin { look: root.look; scale: root.scale; }
@@ -475,7 +475,8 @@ export component MiniDesktop inherits Rectangle {
                 MockWin { look: root.look; scale: root.scale; }
             }
         }
-        if root.look.layout-master : VerticalLayout {
+        if root.look.layout-index == 2 : MockWin { horizontal-stretch: 5; look: root.look; scale: root.scale; }
+        if root.look.layout-index == 1 : VerticalLayout {
             horizontal-stretch: 4;
             spacing: root.gap-in;
             MockWin { look: root.look; scale: root.scale; }
@@ -802,36 +803,42 @@ export component ChoiceRow inherits Rectangle {
     in property <[string]> items;
     in property <bool> last: false;
     in-out property <int> current: 0;
-    height: 56px;
+    in property <bool> wrap-on-narrow: false;
+    private property <bool> stacked: wrap-on-narrow && self.width < 580px;
+    height: stacked ? 100px : 56px;
     Row {
         label: root.label;
         help: root.help;
-        last: root.last;
+        last: root.last || root.stacked;
         Rectangle { horizontal-stretch: 1; }
-        HorizontalLayout {
-            alignment: end;
-            spacing: 0px;
-            for t[i] in root.items : Rectangle {
-                width: Math.max(44px, tx.preferred-width + 20px);
-                height: 32px;
-                border-radius: 6px;
-                background: i == root.current ? Palette.accent : Palette.button;
-                border-width: 1px;
-                border-color: i == root.current ? Palette.accent : Palette.control-border;
-                accessible-role: button;
-                accessible-label: t;
-                accessible-action-default => { root.current = i; AppState.dirty = true; }
-                tx := Text {
-                    x: 10px;
-                    text: t;
-                    color: i == root.current ? Palette.on-accent : Palette.label;
-                    font-size: 13px;
-                    vertical-alignment: center;
-                    height: parent.height;
-                }
-                TouchArea {
-                    clicked => { root.current = i; AppState.dirty = true; }
-                }
+    }
+    HorizontalLayout {
+        x: 16px;
+        y: root.stacked ? 54px : 12px;
+        width: parent.width - 32px;
+        height: 32px;
+        alignment: root.stacked ? center : end;
+        spacing: 0px;
+        for t[i] in root.items : Rectangle {
+            width: Math.max(44px, tx.preferred-width + 20px);
+            height: 32px;
+            border-radius: 6px;
+            background: i == root.current ? Palette.accent : Palette.button;
+            border-width: 1px;
+            border-color: i == root.current ? Palette.accent : Palette.control-border;
+            accessible-role: button;
+            accessible-label: t;
+            accessible-action-default => { root.current = i; AppState.dirty = true; }
+            tx := Text {
+                x: 10px;
+                text: t;
+                color: i == root.current ? Palette.on-accent : Palette.label;
+                font-size: 13px;
+                vertical-alignment: center;
+                height: parent.height;
+            }
+            TouchArea {
+                clicked => { root.current = i; AppState.dirty = true; }
             }
         }
     }

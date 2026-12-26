@@ -103,7 +103,7 @@ component StoreDetail inherits Rectangle {
             for tag in root.card.tags : Chip { text: tag; }
         }
         Card {
-            InfoRow { label: @tr("" => "Layout"); value: root.card.look.layout-master ? "Master" : "Dwindle"; }
+            InfoRow { label: @tr("" => "Layout"); value: ["Dwindle", "Master", "Scrolling", "Monocle"][root.card.look.layout-index]; }
             InfoRow { label: @tr("" => "Inner / outer gaps"); value: "\{Math.round(root.card.look.gaps-in)} / \{Math.round(root.card.look.gaps-out)} px"; }
             InfoRow { label: @tr("" => "Border / rounding"); value: "\{Math.round(root.card.look.border-size)} / \{Math.round(root.card.look.rounding)} px"; }
             InfoRow { label: @tr("" => "Active border"); value: root.card.active-hex; swatch: root.card.look.active-color; }

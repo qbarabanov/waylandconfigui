@@ -1,7 +1,7 @@
 // The Appearance page: settings on the left, a live example on the right.
 // Every row has a "?" tip that explains the option in plain words.
 import { Palette, AppState } from "theme.slint";
-import { TabBar, Card, SectionLabel, SliderRow, SwitchRow, Choice, ColorEditor, Row, MiniDesktop, ConnectNotice } from "widgets.slint";
+import { TabBar, Card, SectionLabel, SliderRow, SwitchRow, ChoiceRow, ColorEditor, MiniDesktop, ConnectNotice } from "widgets.slint";
 
 // Live example that reflects every setting on the page.
 export component Preview inherits VerticalLayout {
@@ -67,11 +67,13 @@ export component AppearancePage inherits VerticalLayout {
             SliderRow { label: @tr("" => "Border size"); help: @tr("" => "Thickness of the window border. 0 removes borders."); maximum: 20; value <=> AppState.border-size; }
             SliderRow { label: @tr("" => "Rounding"); help: @tr("" => "How round the window corners are, in pixels."); maximum: 100; value <=> AppState.rounding; }
             SliderRow { label: @tr("" => "Rounding power"); help: @tr("" => "Curve shape of the corners: 1 is nearly square, 2 is a circle, higher is sharper. It only matters when rounding is above 0."); minimum: 1; maximum: 10; unit: ""; value <=> AppState.rounding-power; }
-            Row {
+            ChoiceRow {
+                wrap-on-narrow: true;
                 label: @tr("" => "Layout");
-                help: @tr("" => "Dwindle splits the screen like a tree: every new window halves the focused one. Master keeps one big window and a stack of the others.");
+                help: @tr("" => "Dwindle splits windows into a tree. Master puts a stack beside the main window. Scrolling moves through columns. Monocle shows one tiled window at a time.");
                 last: true;
-                Choice { first-text: @tr("" => "Dwindle"); second-text: @tr("" => "Master"); second <=> AppState.layout-master; horizontal-stretch: 1; }
+                items: ["Dwindle", "Master", "Scrolling", "Monocle"];
+                current <=> AppState.layout-index;
             }
         }
     }

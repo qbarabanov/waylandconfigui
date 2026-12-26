@@ -34,7 +34,7 @@ export struct Look {
     border-size: float,
     rounding: float,
     rounding-power: float,
-    layout-master: bool,
+    layout-index: int,
     resize-on-border: bool,
     active-color: color,
     inactive-color: color,
@@ -95,7 +95,7 @@ export global AppState {
     in-out property <float> gaps-out: 20;
     in-out property <float> border-size: 1;
     in-out property <float> rounding: 0;
-    in-out property <bool> layout-master: false;
+    in-out property <int> layout-index: 0;
     in-out property <bool> resize-on-border: false;
 
     in-out property <float> gaps-workspaces: 0;
@@ -242,7 +242,7 @@ export global AppState {
         border-size: border-size,
         rounding: rounding,
         rounding-power: rounding-power,
-        layout-master: layout-master,
+        layout-index: layout-index,
         resize-on-border: resize-on-border,
         active-color: active-color,
         inactive-color: inactive-color,

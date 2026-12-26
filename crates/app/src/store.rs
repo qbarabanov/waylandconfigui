@@ -6,7 +6,7 @@
 use std::io::Read;
 use std::time::Duration;
 
-use settings_core::{parse_index, Layout, Settings, StoreEntry};
+use settings_core::{parse_index, Settings, StoreEntry};
 
 use crate::{Look, StoreCard};
 
@@ -83,7 +83,7 @@ pub fn look(s: &Settings) -> Look {
         border_size: s.border_size as f32,
         rounding: s.rounding as f32,
         rounding_power: s.rounding_power as f32,
-        layout_master: s.layout == Layout::Master,
+        layout_index: s.layout as i32,
         active_color: color(s.active_border),
         inactive_color: color(s.inactive_border),
         active_opacity: s.active_opacity as f32,

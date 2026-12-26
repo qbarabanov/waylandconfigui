@@ -237,8 +237,8 @@ msgstr "Толщина рамки окна. 0 убирает рамки."
 msgid "How round the window corners are, in pixels."
 msgstr "Насколько скруглены углы окон, в пикселях."
 
-msgid "Dwindle splits the screen like a tree: every new window halves the focused one. Master keeps one big window and a stack of the others."
-msgstr "Dwindle делит экран как дерево: каждое новое окно делит пополам активное. Master держит одно большое окно и стопку остальных."
+msgid "Dwindle splits windows into a tree. Master puts a stack beside the main window. Scrolling moves through columns. Monocle shows one tiled window at a time."
+msgstr "Dwindle делит экран по дереву. Master размещает стопку окон рядом с главным. Scrolling прокручивает колонки. Monocle показывает одно окно мозаики за раз."
 
 msgid "Lets you resize windows by dragging their border with the mouse."
 msgstr "Позволяет менять размер окна, перетаскивая его рамку мышью."

@@ -19,7 +19,7 @@ pub fn push(ui: &MainWindow, s: &Settings) {
     st.set_gaps_out(s.gaps_out as f32);
     st.set_border_size(s.border_size as f32);
     st.set_rounding(s.rounding as f32);
-    st.set_layout_master(s.layout == Layout::Master);
+    st.set_layout_index(s.layout as i32);
     st.set_resize_on_border(s.resize_on_border);
     st.set_active_r(f32::from(s.active_border.r));
     st.set_active_g(f32::from(s.active_border.g));
@@ -238,11 +238,10 @@ pub fn pull(ui: &MainWindow) -> Settings {
         vfr: st.get_vfr(),
         disable_hyprland_logo: st.get_no_logo(),
         disable_splash_rendering: st.get_no_splash(),
-        layout: if st.get_layout_master() {
-            Layout::Master
-        } else {
-            Layout::Dwindle
-        },
+        layout: Layout::BUILT_INS
+            .get(st.get_layout_index() as usize)
+            .copied()
+            .unwrap_or_default(),
         input: InputSettings {
             kb_model: st.get_input_kb_model().to_string(),
             kb_layout: st.get_input_kb_layout().to_string(),

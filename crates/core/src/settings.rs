@@ -38,22 +38,26 @@ pub enum Layout {
     #[default]
     Dwindle,
     Master,
+    Scrolling,
+    Monocle,
 }
 
 impl Layout {
+    pub const BUILT_INS: [Self; 4] = [Self::Dwindle, Self::Master, Self::Scrolling, Self::Monocle];
+
     pub fn as_str(self) -> &'static str {
         match self {
             Layout::Dwindle => "dwindle",
             Layout::Master => "master",
+            Layout::Scrolling => "scrolling",
+            Layout::Monocle => "monocle",
         }
     }
 
     pub fn parse(text: &str) -> Option<Self> {
-        match text.trim().to_ascii_lowercase().as_str() {
-            "dwindle" => Some(Layout::Dwindle),
-            "master" => Some(Layout::Master),
-            _ => None,
-        }
+        Self::BUILT_INS
+            .into_iter()
+            .find(|layout| layout.as_str().eq_ignore_ascii_case(text.trim()))
     }
 }
 
@@ -384,7 +388,11 @@ mod tests {
     #[test]
     fn layout_text() {
         assert_eq!(Layout::parse(" Master "), Some(Layout::Master));
-        assert_eq!(Layout::parse("scrolling"), None);
+        for layout in Layout::BUILT_INS {
+            assert_eq!(Layout::parse(layout.as_str()), Some(layout));
+            assert_eq!(Layout::BUILT_INS[layout as usize], layout);
+        }
+        assert_eq!(Layout::parse("unknown"), None);
         assert_eq!(Layout::Dwindle.as_str(), "dwindle");
     }
 
