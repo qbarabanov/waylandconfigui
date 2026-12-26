@@ -84,6 +84,10 @@ export global AppState {
     in property <string> compositor: "Hyprland";
     in property <string> connect-hint;
     in-out property <bool> connected: true;
+    in property <bool> dry-run: false;
+    out property <string> saving-label: @tr("" => "Saving…");
+    out property <string> saved-label: dry-run ? @tr("" => "Saved in dry-run")
+        : connected ? @tr("" => "Saved and reloaded") : @tr("" => "Saved. Check the module connection.");
 
     // Compositor detection, filled at startup by src/wm.rs.
     in property <string> running-wm: "";

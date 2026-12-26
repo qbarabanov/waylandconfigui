@@ -923,3 +923,18 @@ msgstr "Относительный ввод"
 
 msgid "Moves the cursor relative to its current position instead of mapping the whole tablet area."
 msgstr "Перемещает курсор относительно текущего положения вместо отображения всей области планшета."
+
+msgid "Dry run"
+msgstr "Тестовый режим"
+
+msgid "Saving…"
+msgstr "Сохранение…"
+
+msgid "Saved in dry-run"
+msgstr "Сохранено в тестовом режиме"
+
+msgid "Saved and reloaded"
+msgstr "Сохранено, конфигурация перезагружена"
+
+msgid "Saved. Check the module connection."
+msgstr "Сохранено. Проверьте подключение модуля."

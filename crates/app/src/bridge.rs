@@ -457,7 +457,7 @@ pub fn wire(
             let wanted = pull(&ui);
             st.set_busy(true);
             st.set_status_error(false);
-            st.set_status("Applying…".into());
+            st.set_status(st.get_saving_label());
 
             // hyprctl and file I/O run off the UI thread, so the window never freezes.
             let weak = weak.clone();
@@ -480,7 +480,7 @@ pub fn wire(
                             }
                             st.set_dirty(false);
                             st.set_status_error(false);
-                            st.set_status("Applied".into());
+                            st.set_status(st.get_saved_label());
                         }
                         Err(e) => {
                             st.set_status_error(true);

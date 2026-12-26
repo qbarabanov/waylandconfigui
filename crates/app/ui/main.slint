@@ -107,10 +107,10 @@ export component MainWindow inherits Window {
                                 width: 6px;
                                 height: 6px;
                                 border-radius: 3px;
-                                background: AppState.connected ? Palette.ok : Palette.danger;
+                                background: AppState.dry-run ? Palette.accent : AppState.connected ? Palette.ok : Palette.danger;
                             }
                             Text {
-                                text: AppState.connected ? @tr("" => "{} · connected", AppState.compositor) : @tr("" => "{} · not connected", AppState.compositor);
+                                text: AppState.dry-run ? @tr("" => "Dry run") : AppState.connected ? @tr("" => "{} · connected", AppState.compositor) : @tr("" => "{} · not connected", AppState.compositor);
                                 color: Palette.secondary;
                                 font-size: 11px;
                                 wrap: word-wrap;

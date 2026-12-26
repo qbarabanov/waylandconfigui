@@ -8,7 +8,7 @@ export component InputPage inherits VerticalLayout {
     spacing: 20px;
     alignment: start;
 
-    if !AppState.connected : ConnectNotice { }
+    if !AppState.connected && !AppState.dry-run : ConnectNotice { }
 
     TabBar {
         items: [@tr("" => "Keyboard"), @tr("" => "Mouse"), @tr("" => "Touchpad"), @tr("" => "Devices")];

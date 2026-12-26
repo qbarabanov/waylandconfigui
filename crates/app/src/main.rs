@@ -96,6 +96,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     bridge::push(&ui, &initial);
     {
         let st = ui.global::<AppState>();
+        st.set_dry_run(dry_run);
         st.set_version(env!("CARGO_PKG_VERSION").into());
         st.set_language(
             prefs

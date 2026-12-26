@@ -48,7 +48,7 @@ export component AppearancePage inherits VerticalLayout {
     spacing: 20px;
     alignment: start;
 
-    if !AppState.connected : ConnectNotice { }
+    if !AppState.connected && !AppState.dry-run : ConnectNotice { }
 
     // Sub-tabs keep the page short: each one groups related settings.
     TabBar {
