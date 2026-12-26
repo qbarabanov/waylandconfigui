@@ -208,40 +208,31 @@ impl<R: Runner> Backend for HyprlandBackend<R> {
         self.runner.run(&["version"])?;
         let d = Settings::default();
         let replies = self.options(READ_OPTIONS);
-        let opt = |name: &str| replies.get(name).cloned().or_else(|| self.option(name));
-        let int = |name: &str, fallback: u32| {
-            opt(name)
-                .and_then(|j| parse::int_option(&j))
-                .unwrap_or(fallback)
-        };
+        let opt = |name: &str| replies.get(name).map(String::as_str);
+        let int =
+            |name: &str, fallback: u32| opt(name).and_then(parse::int_option).unwrap_or(fallback);
         let pct = |name: &str, fallback: u32| {
             opt(name)
-                .and_then(|j| parse::percent_option(&j))
+                .and_then(parse::percent_option)
                 .unwrap_or(fallback)
         };
-        let flag = |name: &str, fallback: bool| {
-            opt(name)
-                .and_then(|j| parse::bool_option(&j))
-                .unwrap_or(fallback)
-        };
-        let colour = |name: &str, fallback| {
-            opt(name)
-                .and_then(|j| parse::color_option(&j))
-                .unwrap_or(fallback)
-        };
+        let flag =
+            |name: &str, fallback: bool| opt(name).and_then(parse::bool_option).unwrap_or(fallback);
+        let colour =
+            |name: &str, fallback| opt(name).and_then(parse::color_option).unwrap_or(fallback);
         let text = |name: &str, fallback: &str| {
             opt(name)
-                .and_then(|j| parse::str_option(&j))
+                .and_then(parse::str_option)
                 .unwrap_or_else(|| fallback.to_owned())
         };
         let scaled = |name: &str, fallback: u32, scale: f64| {
             opt(name)
-                .and_then(|j| parse::float_option(&j))
+                .and_then(parse::float_option)
                 .map(|v| (v * scale).round().clamp(0.0, f64::from(u32::MAX)) as u32)
                 .unwrap_or(fallback)
         };
         let sensitivity = opt("input:sensitivity")
-            .and_then(|j| parse::float_option(&j))
+            .and_then(parse::float_option)
             .map(|v| (v * 100.0).round().clamp(-100.0, 100.0) as i32)
             .unwrap_or(d.input.sensitivity);
         let input = &d.input;
@@ -261,7 +252,7 @@ impl<R: Runner> Backend for HyprlandBackend<R> {
             animations: flag("animations:enabled", d.animations),
             resize_on_border: flag("general:resize_on_border", d.resize_on_border),
             layout: opt("general:layout")
-                .and_then(|j| parse::str_option(&j))
+                .and_then(parse::str_option)
                 .and_then(|t| Layout::parse(&t))
                 .unwrap_or(d.layout),
             gaps_workspaces: int("general:gaps_workspaces", d.gaps_workspaces),
@@ -479,6 +470,28 @@ mod tests {
             };
             Ok(reply.to_owned())
         }
+    }
+
+    #[test]
+    fn failed_options_are_not_retried_serially() {
+        #[derive(Default)]
+        struct Missing(Mutex<Vec<String>>);
+        impl Runner for Missing {
+            fn run(&self, args: &[&str]) -> Result<String> {
+                if let ["-j", "getoption", name] = args {
+                    self.0.lock().unwrap().push(name.to_string());
+                    return Err(settings_core::Error::Command("unavailable".into()));
+                }
+                Ok(String::new())
+            }
+        }
+        let backend = HyprlandBackend::with_runner(Missing::default(), PathBuf::new());
+        backend.read_current().unwrap();
+        let mut calls = backend.runner.0.into_inner().unwrap();
+        calls.sort();
+        let mut expected = READ_OPTIONS.to_vec();
+        expected.sort();
+        assert_eq!(calls, expected);
     }
 
     #[test]
