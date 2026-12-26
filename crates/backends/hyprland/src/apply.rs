@@ -1,5 +1,6 @@
 //! Writing the Lua file safely: backup, write, reload, check, roll back.
 
+use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -39,7 +40,11 @@ impl<R: Runner> Applier<'_, R> {
     /// Writes `lua`, reloads Hyprland and verifies that no *new* config errors appeared.
     pub fn write_and_reload(&self, lua: &str) -> Result<()> {
         let errors_before = self.config_errors()?;
-        let previous = fs::read(self.lua_path).ok();
+        let previous = match fs::read(self.lua_path) {
+            Ok(data) => Some(data),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
+            Err(e) => return Err(e.into()),
+        };
         if let Some(old) = &previous {
             atomic_write(&self.backup_path(), old)?;
         }
@@ -57,7 +62,21 @@ impl<R: Runner> Applier<'_, R> {
                 return Err(e);
             }
         };
-        if errors_after != errors_before {
+        // configerrors lists all current errors. Old errors can disappear or
+        // change order. Count repeated lines so a new duplicate still fails.
+        let mut existing = HashMap::new();
+        for line in errors_before.lines() {
+            *existing.entry(line).or_insert(0usize) += 1;
+        }
+        let has_new_errors = errors_after.lines().any(|line| {
+            let count = existing.entry(line).or_default();
+            if *count == 0 {
+                return true;
+            }
+            *count -= 1;
+            false
+        });
+        if has_new_errors {
             self.restore(&previous);
             return Err(Error::Rejected(errors_after));
         }
@@ -146,6 +165,34 @@ mod tests {
         }
         .write_and_reload("new")
         .is_err());
+        assert!(!path.exists());
+    }
+
+    #[test]
+    fn resolving_or_reordering_errors_keeps_the_update() {
+        let path = temp("resolved");
+        for after in ["b\na", "a", ""] {
+            let fake = Fake::new(vec!["a\nb", after]);
+            Applier {
+                runner: &fake,
+                lua_path: &path,
+            }
+            .write_and_reload("new")
+            .unwrap();
+            assert_eq!(fs::read_to_string(&path).unwrap(), "new");
+        }
+    }
+
+    #[test]
+    fn additional_occurrence_of_an_error_rolls_back() {
+        let path = temp("duplicate");
+        let fake = Fake::new(vec!["a", "a\na"]);
+        let result = Applier {
+            runner: &fake,
+            lua_path: &path,
+        }
+        .write_and_reload("new");
+        assert!(matches!(result, Err(Error::Rejected(_))));
         assert!(!path.exists());
     }
 
