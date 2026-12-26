@@ -49,34 +49,42 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
 
     let dry_run = args.iter().any(|a| a == "--dry-run");
-    let backend: Arc<dyn Backend> = if dry_run {
-        Arc::new(HyprlandBackend::with_runner(
-            DryRun,
-            app_dir().join("dry-run"),
-        ))
-    } else {
-        Arc::new(HyprlandBackend::new())
-    };
     // Which compositor the session runs and which are installed; `--dry-run`
     // never touches a compositor, so the settings stay available there.
     let detected = wm::Detected::probe();
-    let wm_supported = dry_run || detected.supports_target(backend.name());
+    let dry_dir = app_dir().join("dry-run");
     let paths = bridge::Paths {
-        settings: app_dir().join("settings.toml"),
+        settings: if dry_run { dry_dir.clone() } else { app_dir() }.join("settings.toml"),
         prefs: app_dir().join("prefs.toml"),
     };
-
-    // Start from what Hyprland really uses; fall back to our saved file, then defaults.
-    let (initial, note) = match backend.read_current() {
-        Ok(s) => (s, None),
-        Err(e) => (
-            load_settings(&paths.settings)
-                .ok()
-                .flatten()
-                .unwrap_or_default(),
-            Some(format!("Could not read the current settings: {e}")),
-        ),
+    let saved = || {
+        load_settings(&paths.settings)
+            .ok()
+            .flatten()
+            .unwrap_or_default()
     };
+
+    // The diff must start from the exact values shown, including offline restores.
+    let backend: Arc<dyn Backend>;
+    let mut note = None;
+    let initial = if dry_run {
+        let dry = HyprlandBackend::with_runner(DryRun, dry_dir);
+        let initial = saved();
+        dry.set_baseline(&initial);
+        backend = Arc::new(dry);
+        initial
+    } else {
+        let live = HyprlandBackend::new();
+        let initial = live.read_current().unwrap_or_else(|e| {
+            note = Some(format!("Could not read the current settings: {e}"));
+            let fallback = saved();
+            live.set_baseline(&fallback);
+            fallback
+        });
+        backend = Arc::new(live);
+        initial
+    };
+    let wm_supported = dry_run || detected.supports_target(backend.name());
     let applied = Arc::new(Mutex::new(initial.clone()));
 
     let prefs = load_prefs(&paths.prefs);

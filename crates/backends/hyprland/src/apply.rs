@@ -38,13 +38,20 @@ impl<R: Runner> Applier<'_, R> {
     }
 
     /// Writes `lua`, reloads Hyprland and verifies that no *new* config errors appeared.
+    #[cfg(test)]
     pub fn write_and_reload(&self, lua: &str) -> Result<()> {
+        self.update(|_| Ok(lua.to_owned()))
+    }
+
+    /// Build the update from the exact bytes used for backup and rollback.
+    pub fn update(&self, build: impl FnOnce(Option<&[u8]>) -> Result<String>) -> Result<()> {
         let errors_before = self.config_errors()?;
         let previous = match fs::read(self.lua_path) {
             Ok(data) => Some(data),
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
             Err(e) => return Err(e.into()),
         };
+        let lua = build(previous.as_deref())?;
         if let Some(old) = &previous {
             atomic_write(&self.backup_path(), old)?;
         }

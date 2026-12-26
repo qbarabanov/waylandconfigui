@@ -7,6 +7,7 @@
 mod apply;
 mod ipc;
 mod lua;
+mod overrides;
 mod parse;
 
 use std::collections::HashMap;
@@ -137,6 +138,7 @@ pub fn detect() -> bool {
 pub struct HyprlandBackend<R: Runner = Hyprctl> {
     runner: R,
     hypr_dir: PathBuf,
+    baseline: Mutex<Settings>,
 }
 
 impl HyprlandBackend<Hyprctl> {
@@ -144,6 +146,7 @@ impl HyprlandBackend<Hyprctl> {
     pub fn new() -> Self {
         Self {
             runner: Hyprctl,
+            baseline: Mutex::default(),
             hypr_dir: config_dir().join("hypr"),
         }
     }
@@ -158,7 +161,16 @@ impl Default for HyprlandBackend<Hyprctl> {
 impl<R: Runner> HyprlandBackend<R> {
     /// Backend with a custom runner and config directory (tests, dry-run).
     pub fn with_runner(runner: R, hypr_dir: PathBuf) -> Self {
-        Self { runner, hypr_dir }
+        Self {
+            runner,
+            hypr_dir,
+            baseline: Mutex::default(),
+        }
+    }
+
+    /// Use a restored editor snapshot when there is no live compositor to read.
+    pub fn set_baseline(&self, settings: &Settings) {
+        *self.baseline.lock().unwrap_or_else(|e| e.into_inner()) = settings.clone();
     }
 
     /// Our generated file: `<hypr dir>/waylandconfigui.lua`.
@@ -236,7 +248,7 @@ impl<R: Runner> Backend for HyprlandBackend<R> {
             .map(|v| (v * 100.0).round().clamp(-100.0, 100.0) as i32)
             .unwrap_or(d.input.sensitivity);
         let input = &d.input;
-        Ok(Settings {
+        let current = Settings {
             gaps_in: int("general:gaps_in", d.gaps_in),
             gaps_out: int("general:gaps_out", d.gaps_out),
             border_size: int("general:border_size", d.border_size),
@@ -406,16 +418,21 @@ impl<R: Runner> Backend for HyprlandBackend<R> {
                 ),
             },
         }
-        .clamped())
+        .clamped();
+        self.set_baseline(&current);
+        Ok(current)
     }
 
     fn apply(&self, settings: &Settings) -> Result<()> {
+        let mut baseline = self.baseline.lock().unwrap_or_else(|e| e.into_inner());
         let path = self.lua_path();
         apply::Applier {
             runner: &self.runner,
             lua_path: &path,
         }
-        .write_and_reload(&lua::render(settings))
+        .update(|previous| overrides::merge(previous, &baseline, settings))?;
+        *baseline = settings.clamped();
+        Ok(())
     }
 
     fn is_connected(&self) -> bool {
