@@ -382,7 +382,7 @@ mod tests {
             resize_on_border: true,
             layout: Layout::Master,
             float_gaps: 6,
-            rounding_power: 3,
+            rounding_power: 3.25,
             dim_modal: false,
             dim_special: 25,
             ..Settings::default()
@@ -468,7 +468,7 @@ hl.config({
     },
     decoration = {
         rounding = 12,
-        rounding_power = 3,
+        rounding_power = 3.25,
         active_opacity = 1.00,
         inactive_opacity = 0.90,
         dim_inactive = true,
@@ -526,7 +526,7 @@ hl.config({
             gaps_in: 1000,
             active_opacity: 0,
             shadow_scale: 999,
-            rounding_power: 0,
+            rounding_power: 0.0,
             ..Settings::default()
         };
         let text = render(&s);

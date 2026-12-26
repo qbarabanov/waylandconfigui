@@ -135,7 +135,7 @@ export global AppState {
     in-out property <bool> animations: true;
 
     // Extra decoration and misc settings
-    in-out property <float> rounding-power: 2;
+    in-out property <float> rounding-power: 200;
     in-out property <float> fullscreen-opacity: 100;
     in-out property <float> dim-around: 40;
     in-out property <bool> dim-modal: true;
@@ -241,7 +241,7 @@ export global AppState {
         float-gaps: float-gaps,
         border-size: border-size,
         rounding: rounding,
-        rounding-power: rounding-power,
+        rounding-power: rounding-power / 100,
         layout-index: layout-index,
         resize-on-border: resize-on-border,
         active-color: active-color,

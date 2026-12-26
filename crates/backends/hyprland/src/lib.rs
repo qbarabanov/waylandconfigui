@@ -275,7 +275,9 @@ impl<R: Runner> Backend for HyprlandBackend<R> {
             ),
             hover_icon_on_border: flag("general:hover_icon_on_border", d.hover_icon_on_border),
             allow_tearing: flag("general:allow_tearing", d.allow_tearing),
-            rounding_power: int("decoration:rounding_power", d.rounding_power),
+            rounding_power: opt("decoration:rounding_power")
+                .and_then(parse::float_option)
+                .map_or(d.rounding_power, |v| v as f32),
             fullscreen_opacity: pct("decoration:fullscreen_opacity", d.fullscreen_opacity),
             dim_around: pct("decoration:dim_around", d.dim_around),
             dim_modal: flag("decoration:dim_modal", d.dim_modal),
@@ -468,7 +470,7 @@ mod tests {
                     "general:resize_on_border" => r#"{"bool":true}"#,
                     "general:hover_icon_on_border" => r#"{"bool":false}"#,
                     "general:allow_tearing" => r#"{"bool":true}"#,
-                    "decoration:rounding_power" => r#"{"float":3.00}"#,
+                    "decoration:rounding_power" => r#"{"float":3.25}"#,
                     "decoration:shadow:enabled" => r#"{"bool":false}"#,
                     "decoration:shadow:scale" => r#"{"float":0.75}"#,
                     "decoration:blur:enabled" => r#"{"bool":true}"#,
@@ -520,7 +522,7 @@ mod tests {
         assert_eq!(s.gaps_out, 24);
         assert_eq!(s.float_gaps, 11);
         assert_eq!(s.border_size, 3);
-        assert_eq!(s.rounding_power, 3);
+        assert_eq!(s.rounding_power, 3.25);
         assert_eq!(s.blur_size, 12);
         assert_eq!(s.blur_vibrancy, 30);
         assert_eq!(s.shadow_scale, 75);

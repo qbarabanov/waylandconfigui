@@ -66,7 +66,7 @@ export component AppearancePage inherits VerticalLayout {
             SliderRow { label: @tr("" => "Floating gaps"); help: @tr("" => "Gap between floating windows and the screen edges, in pixels."); maximum: 60; value <=> AppState.float-gaps; }
             SliderRow { label: @tr("" => "Border size"); help: @tr("" => "Thickness of the window border. 0 removes borders."); maximum: 20; value <=> AppState.border-size; }
             SliderRow { label: @tr("" => "Rounding"); help: @tr("" => "How round the window corners are, in pixels."); maximum: 100; value <=> AppState.rounding; }
-            SliderRow { label: @tr("" => "Rounding power"); help: @tr("" => "Curve shape of the corners: 1 is nearly square, 2 is a circle, higher is sharper. It only matters when rounding is above 0."); minimum: 1; maximum: 10; unit: ""; value <=> AppState.rounding-power; }
+            SliderRow { label: @tr("" => "Rounding power"); help: @tr("" => "Curve shape of the corners: 1 is nearly square, 2 is a circle, higher is sharper. It only matters when rounding is above 0."); minimum: 100; maximum: 1000; hundredths: true; unit: ""; value <=> AppState.rounding-power; }
             ChoiceRow {
                 wrap-on-narrow: true;
                 label: @tr("" => "Layout");

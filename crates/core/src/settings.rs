@@ -69,7 +69,7 @@ impl Layout {
 ///
 /// `#[serde(default)]` makes older `settings.toml` files and partial store
 /// entries load fine: any missing field falls back to [`Settings::default`].
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
     pub gaps_in: u32,
@@ -102,7 +102,7 @@ pub struct Settings {
 
     // --- decoration (extra) ---
     /// Corner curve power: 1 is square-ish, 2 is a circle, up to 10.
-    pub rounding_power: u32,
+    pub rounding_power: f32,
     /// Opacity of fullscreen windows, percent.
     pub fullscreen_opacity: u32,
     /// Dimming strength around windows that use the "dim around" rule, percent.
@@ -175,7 +175,7 @@ impl Settings {
     pub const MAX_GAPS_WORKSPACES: u32 = 100;
     pub const MAX_FLOAT_GAPS: u32 = 60;
     pub const MAX_GRAB_AREA: u32 = 100;
-    pub const MAX_ROUNDING_POWER: u32 = 10;
+    pub const MAX_ROUNDING_POWER: f32 = 10.0;
     pub const MAX_GLOW_RANGE: u32 = 100;
     pub const MAX_DIM_SPECIAL: u32 = 100;
     pub const MAX_BLUR_VIBRANCY: u32 = 100;
@@ -200,7 +200,11 @@ impl Settings {
             gaps_workspaces: self.gaps_workspaces.min(Self::MAX_GAPS_WORKSPACES),
             float_gaps: self.float_gaps.min(Self::MAX_FLOAT_GAPS),
             extend_border_grab_area: self.extend_border_grab_area.min(Self::MAX_GRAB_AREA),
-            rounding_power: self.rounding_power.clamp(1, Self::MAX_ROUNDING_POWER),
+            rounding_power: if self.rounding_power.is_finite() {
+                (self.rounding_power.clamp(1.0, Self::MAX_ROUNDING_POWER) * 100.0).round() / 100.0
+            } else {
+                2.0
+            },
             fullscreen_opacity: self.fullscreen_opacity.clamp(Self::MIN_OPACITY, 100),
             dim_around: self.dim_around.min(100),
             dim_special: self.dim_special.min(Self::MAX_DIM_SPECIAL),
@@ -247,7 +251,7 @@ impl Default for Settings {
             extend_border_grab_area: 15,
             hover_icon_on_border: true,
             allow_tearing: false,
-            rounding_power: 2,
+            rounding_power: 2.0,
             fullscreen_opacity: 100,
             dim_around: 40,
             dim_modal: true,
@@ -345,7 +349,7 @@ mod tests {
     fn decoration_limits_are_clamped() {
         let s = Settings {
             float_gaps: 999,
-            rounding_power: 0,
+            rounding_power: 0.0,
             dim_special: 500,
             blur_vibrancy: 500,
             shadow_scale: 999,
@@ -356,7 +360,7 @@ mod tests {
         };
         let c = s.clamped();
         assert_eq!(c.float_gaps, Settings::MAX_FLOAT_GAPS);
-        assert_eq!(c.rounding_power, 1);
+        assert_eq!(c.rounding_power, 1.0);
         assert_eq!(c.dim_special, 100);
         assert_eq!(c.blur_vibrancy, 100);
         assert_eq!(c.shadow_scale, Settings::MAX_SHADOW_SCALE);
@@ -366,7 +370,7 @@ mod tests {
 
         let low = Settings {
             shadow_scale: 0,
-            rounding_power: 99,
+            rounding_power: 99.0,
             ..Settings::default()
         }
         .clamped();
@@ -381,8 +385,16 @@ mod tests {
         assert_eq!(d.border_size, 1);
         assert_eq!(d.gaps_in, 5);
         assert_eq!(d.gaps_out, 20);
-        assert_eq!(d.rounding_power, 2);
+        assert_eq!(d.rounding_power, 2.0);
         assert_eq!(d.shadow_scale, 100);
+    }
+
+    #[test]
+    fn rounding_power_loads_old_integers_and_fractional_toml() {
+        for (text, expected) in [("3", 3.0), ("2.75", 2.75), ("nan", 2.0), ("1.235", 1.24)] {
+            let s: Settings = toml::from_str(&format!("rounding_power = {text}")).unwrap();
+            assert_eq!(s.clamped().rounding_power, expected);
+        }
     }
 
     #[test]

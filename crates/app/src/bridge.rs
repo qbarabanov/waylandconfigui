@@ -58,7 +58,7 @@ pub fn push(ui: &MainWindow, s: &Settings) {
     st.set_grab_area(s.extend_border_grab_area as f32);
     st.set_hover_icon(s.hover_icon_on_border);
     st.set_allow_tearing(s.allow_tearing);
-    st.set_rounding_power(s.rounding_power as f32);
+    st.set_rounding_power((s.rounding_power * 100.0).round());
     st.set_fullscreen_opacity(s.fullscreen_opacity as f32);
     st.set_dim_around(s.dim_around as f32);
     st.set_dim_modal(s.dim_modal);
@@ -225,7 +225,7 @@ pub fn pull(ui: &MainWindow) -> Settings {
         extend_border_grab_area: whole(st.get_grab_area()),
         hover_icon_on_border: st.get_hover_icon(),
         allow_tearing: st.get_allow_tearing(),
-        rounding_power: whole(st.get_rounding_power()),
+        rounding_power: st.get_rounding_power() / 100.0,
         fullscreen_opacity: whole(st.get_fullscreen_opacity()),
         dim_around: whole(st.get_dim_around()),
         dim_modal: st.get_dim_modal(),
