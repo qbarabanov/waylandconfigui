@@ -21,8 +21,7 @@ pub use ipc::{DryRun, Hyprctl, Runner};
 
 pub const REQUIRE_LINE: &str = r#"require("hypr.waylandconfigui")"#;
 
-/// Every option `read_current` asks `hyprctl` for. Reading them in parallel is
-/// much faster than starting about a hundred processes one after another.
+/// Static option names only. No user input goes into the batch command.
 const READ_OPTIONS: &[&str] = &[
     "general:gaps_in",
     "general:gaps_out",
@@ -183,8 +182,34 @@ impl<R: Runner> HyprlandBackend<R> {
         self.runner.run(&["-j", "getoption", name]).ok()
     }
 
-    /// Reads all requested options concurrently, keeping each reply that arrived.
+    /// Hyprland 0.57 joins batch replies with three newlines (ipc/s1/S1.cpp).
+    /// Check the echoed option names before associating any values with controls.
+    fn batch_options(&self, names: &[&'static str]) -> Option<HashMap<&'static str, String>> {
+        let commands = format!("getoption {}", names.join(";getoption "));
+        let output = self.runner.run(&["-j", "--batch", &commands]).ok()?;
+        let mut parts = output.trim().split("\n\n\n");
+        let mut values = HashMap::with_capacity(names.len());
+        for &name in names {
+            let part = parts.next()?.trim();
+            if part == "no such option" {
+                continue;
+            }
+            let json: serde_json::Value = serde_json::from_str(part).ok()?;
+            if json.get("option")?.as_str()? != name {
+                return None;
+            }
+            values.insert(name, part.to_string());
+        }
+        parts.next().is_none().then_some(values)
+    }
+
     fn options(&self, names: &[&'static str]) -> HashMap<&'static str, String> {
+        if self.runner.supports_batch() {
+            if let Some(replies) = self.batch_options(names) {
+                return replies;
+            }
+        }
+        // Compatibility path for other runners or unrecognized batch formats.
         let workers = std::thread::available_parallelism().map_or(4, |n| n.get().min(8));
         let next = AtomicUsize::new(0);
         let replies = Mutex::new(HashMap::with_capacity(names.len()));
@@ -489,6 +514,62 @@ mod tests {
             };
             Ok(reply.to_owned())
         }
+    }
+
+    #[test]
+    fn one_batch_reads_all_options_including_missing_ones() {
+        struct Batch(AtomicUsize);
+        impl Runner for Batch {
+            fn supports_batch(&self) -> bool {
+                true
+            }
+            fn run(&self, args: &[&str]) -> Result<String> {
+                self.0.fetch_add(1, Ordering::Relaxed);
+                match args {
+                    ["version"] => Ok("0.57.0".into()),
+                    ["-j", "--batch", commands] => {
+                        let replies = commands
+                            .split(';')
+                            .map(|command| match command {
+                                "getoption general:border_size" => {
+                                    r#"{"option":"general:border_size","int":7}"#
+                                }
+                                "getoption input:tablet:left_handed" => {
+                                    r#"{"option":"input:tablet:left_handed","bool":true}"#
+                                }
+                                _ => "no such option",
+                            })
+                            .collect::<Vec<_>>();
+                        assert_eq!(replies.len(), READ_OPTIONS.len());
+                        Ok(replies.join("\n\n\n"))
+                    }
+                    _ => panic!("unexpected individual read"),
+                }
+            }
+        }
+        let b = HyprlandBackend::with_runner(Batch(AtomicUsize::new(0)), PathBuf::new());
+        let settings = b.read_current().unwrap();
+        assert_eq!(settings.border_size, 7);
+        assert!(settings.input.tablet_left_handed);
+        assert_eq!(b.runner.0.load(Ordering::Relaxed), 2);
+    }
+
+    #[test]
+    fn malformed_batch_falls_back_to_individual_reads() {
+        struct Broken;
+        impl Runner for Broken {
+            fn supports_batch(&self) -> bool {
+                true
+            }
+            fn run(&self, args: &[&str]) -> Result<String> {
+                if let ["-j", "--batch", _] = args {
+                    return Ok(r#"{"option":"unrelated","int":99}"#.into());
+                }
+                Fake.run(args)
+            }
+        }
+        let backend = HyprlandBackend::with_runner(Broken, PathBuf::new());
+        assert_eq!(backend.read_current().unwrap().border_size, 3);
     }
 
     #[test]

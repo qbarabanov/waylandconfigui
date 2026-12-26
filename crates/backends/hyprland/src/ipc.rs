@@ -10,12 +10,21 @@ use settings_core::{Error, Result};
 /// Runs `hyprctl`. A trait, so tests and `--dry-run` can replace the real program.
 pub trait Runner: Send + Sync {
     fn run(&self, args: &[&str]) -> Result<String>;
+
+    /// Opt in only for runners implementing hyprctl's JSON batch protocol.
+    fn supports_batch(&self) -> bool {
+        false
+    }
 }
 
 /// The real thing: spawns `hyprctl` and returns its standard output.
 pub struct Hyprctl;
 
 impl Runner for Hyprctl {
+    fn supports_batch(&self) -> bool {
+        true
+    }
+
     fn run(&self, args: &[&str]) -> Result<String> {
         let out = Command::new("hyprctl").args(args).output().map_err(|e| {
             if e.kind() == std::io::ErrorKind::NotFound {
